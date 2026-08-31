@@ -1,0 +1,166 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "common.ok" : {
+      "localizations" : {
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "D’acord" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "OK" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Aceptar" } },
+        "uk" : { "stringUnit" : { "state" : "translated", "value" : "Гаразд" } }
+      }
+    },
+    "common.send" : {
+      "localizations" : {
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Envia" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Send" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Enviar" } },
+        "uk" : { "stringUnit" : { "state" : "translated", "value" : "Надіслати" } }
+      }
+    },
+    "error.encoding" : {
+      "localizations" : {
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "No s’han pogut preparar les dades: %@" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Could not prepare the data: %@" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "No se pudieron preparar los datos: %@" } },
+        "uk" : { "stringUnit" : { "state" : "translated", "value" : "Не вдалося підготувати дані: %@" } }
+      }
+    },
+    "error.invalid_response" : {
+      "localizations" : {
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "La resposta del servidor no és vàlida." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The server response was invalid." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "La respuesta del servidor no era válida." } },
+        "uk" : { "stringUnit" : { "state" : "translated", "value" : "Відповідь сервера недійсна." } }
+      }
+    },
+    "error.not_configured" : {
+      "localizations" : {
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "L’enviament d’informes no està configurat per a aquesta aplicació." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Bug reporting is not configured for this app." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "El envío de informes no está configurado para esta app." } },
+        "uk" : { "stringUnit" : { "state" : "translated", "value" : "Надсилання звітів про помилки не налаштовано для цього застосунку." } }
+      }
+    },
+    "error.server" : {
+      "localizations" : {
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "El servidor ha retornat l’error %1$d: %2$@" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The server returned error %1$d: %2$@" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "El servidor devolvió el error %1$d: %2$@" } },
+        "uk" : { "stringUnit" : { "state" : "translated", "value" : "Сервер повернув помилку %1$d: %2$@" } }
+      }
+    },
+    "form.description.bug_placeholder" : {
+      "localizations" : {
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Explica breument el problema o què no funciona." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Briefly explain the issue or what is not working." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Explica brevemente el problema o qué no funciona." } },
+        "uk" : { "stringUnit" : { "state" : "translated", "value" : "Коротко опишіть проблему або що саме не працює." } }
+      }
+    },
+    "form.description.question_placeholder" : {
+      "localizations" : {
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Escriu aquí la teva pregunta." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Ask your question here." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Escribe aquí tu pregunta." } },
+        "uk" : { "stringUnit" : { "state" : "translated", "value" : "Поставте запитання тут." } }
+      }
+    },
+    "form.description.suggestion_placeholder" : {
+      "localizations" : {
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Descriu breument una funció que t’agradaria veure a l’aplicació." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Briefly describe a feature you would like to see in the app." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Describe brevemente una función que te gustaría ver en la app." } },
+        "uk" : { "stringUnit" : { "state" : "translated", "value" : "Коротко опишіть функцію, яку хотіли б бачити в застосунку." } }
+      }
+    },
+    "form.description.title" : {
+      "localizations" : {
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Descripció" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Description" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Descripción" } },
+        "uk" : { "stringUnit" : { "state" : "translated", "value" : "Опис" } }
+      }
+    },
+    "form.email.placeholder" : {
+      "localizations" : {
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "El teu correu electrònic" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Your email address" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Tu correo electrónico" } },
+        "uk" : { "stringUnit" : { "state" : "translated", "value" : "Ваша електронна адреса" } }
+      }
+    },
+    "form.email.title" : {
+      "localizations" : {
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Correu electrònic" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Email address" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Correo electrónico" } },
+        "uk" : { "stringUnit" : { "state" : "translated", "value" : "Електронна адреса" } }
+      }
+    },
+    "report_type.bug" : {
+      "localizations" : {
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Informa d’un problema" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Report an issue" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Informar de un problema" } },
+        "uk" : { "stringUnit" : { "state" : "translated", "value" : "Повідомити про проблему" } }
+      }
+    },
+    "report_type.question" : {
+      "localizations" : {
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Fes una pregunta" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Ask a question" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Hacer una pregunta" } },
+        "uk" : { "stringUnit" : { "state" : "translated", "value" : "Поставити запитання" } }
+      }
+    },
+    "report_type.suggestion" : {
+      "localizations" : {
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Suggereix una funció" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Suggest a feature" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Sugerir una función" } },
+        "uk" : { "stringUnit" : { "state" : "translated", "value" : "Запропонувати функцію" } }
+      }
+    },
+    "selection.shake.subtitle" : {
+      "localizations" : {
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Desactiva-ho per inhabilitar-ho" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Turn off to disable" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Desactívalo para inhabilitarlo" } },
+        "uk" : { "stringUnit" : { "state" : "translated", "value" : "Вимкніть, щоб деактивувати" } }
+      }
+    },
+    "selection.shake.title" : {
+      "localizations" : {
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Sacseja el telèfon per enviar comentaris" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Shake your phone to send feedback" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Agita el teléfono para enviar comentarios" } },
+        "uk" : { "stringUnit" : { "state" : "translated", "value" : "Струсіть телефон, щоб надіслати відгук" } }
+      }
+    },
+    "selection.title" : {
+      "localizations" : {
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Envia comentaris sobre %@" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Send feedback about %@" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Enviar comentarios sobre %@" } },
+        "uk" : { "stringUnit" : { "state" : "translated", "value" : "Надіслати відгук про %@" } }
+      }
+    },
+    "submission.error.title" : {
+      "localizations" : {
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "No s’ha pogut enviar l’informe" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Couldn’t send the report" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "No se pudo enviar el informe" } },
+        "uk" : { "stringUnit" : { "state" : "translated", "value" : "Не вдалося надіслати звіт" } }
+      }
+    },
+    "submission.sending" : {
+      "localizations" : {
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "S’està enviant l’informe…" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Sending report…" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Enviando informe…" } },
+        "uk" : { "stringUnit" : { "state" : "translated", "value" : "Надсилання звіту…" } }
+      }
+    }
+  },
+  "version" : "1.0"
+}

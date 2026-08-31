@@ -1,4 +1,3 @@
-import StationheadDesignSystem
 import SwiftUI
 
 struct ReportTypeSelectionView: View {
@@ -6,22 +5,27 @@ struct ReportTypeSelectionView: View {
   @AppStorage("isShakeToReportDisabled") private var isShakeToReportDisabled = false
 
   var body: some View {
-    VStack(spacing: 24) {
+    VStack(alignment: .leading, spacing: 28) {
       headerView
       optionsView
       shakeToggleView
     }
-    .preferredColorScheme(.dark)
-    .padding(.top, 32)
-    .padding(.horizontal, 16)
+    .padding(.top, 36)
+    .padding(.horizontal, 20)
   }
 
   private var headerView: some View {
-    Text("Send feedback to Stationhead")
-      .font(.body)
-      .fontWeight(.semibold)
-      .foregroundStyle(.primary)
-      .multilineTextAlignment(.center)
+    Text(
+      String(
+        format: ZeroBugsStrings.value("selection.title"),
+        locale: .current,
+        ZeroBugsStrings.hostAppName
+      )
+    )
+    .font(.title3)
+    .fontWeight(.semibold)
+    .foregroundStyle(.primary)
+    .multilineTextAlignment(.center)
   }
 
   private var optionsView: some View {
@@ -45,12 +49,14 @@ struct ReportTypeSelectionView: View {
         .foregroundStyle(Color.borderMuted)
       HStack {
         VStack(alignment: .leading, spacing: 2) {
-          Text("Shake phone to send feedback")
+          Text(ZeroBugsStrings.value("selection.shake.title"))
+            .fixedSize(horizontal: false, vertical: true)
             .foregroundStyle(.primary)
-            .font(.subheadline)
-          Text("Toggle off to disable")
+            .font(.body)
+          Text(ZeroBugsStrings.value("selection.shake.subtitle"))
+            .fixedSize(horizontal: false, vertical: true)
             .foregroundStyle(Color.fgMuted)
-            .font(.caption)
+            .font(.footnote)
         }
         Spacer()
         Toggle(
@@ -64,7 +70,6 @@ struct ReportTypeSelectionView: View {
         )
           .labelsHidden()
       }
-      .padding(16)
     }
   }
 }
@@ -78,19 +83,21 @@ struct ReportTypeOptionView: View {
     Button(action: onTap) {
       HStack {
         Text(reportType.displayName)
-          .font(.subheadline)
+          .font(.body)
           .fontWeight(.semibold)
-          .foregroundColor(.primary)
+          .foregroundStyle(Color.fgMuted)
         Spacer()
         // Icon
-        IconImage(reportType.iconName, size: .init(width: 24, height: 24))
+        Image(systemName: reportType.iconName)
+          .font(.body)
+          .frame(width: 28, height: 28)
           .foregroundStyle(reportType.color)
       }
-      .padding(.vertical, 14)
+      .padding(.vertical, 16)
       .padding(.horizontal, 24)
       .contentShape(Rectangle())
     }
-    .background(Color.bgSubtle, in: Capsule())
+    .background(Color.bgAccentEmphasis, in: Capsule())
   }
 }
 

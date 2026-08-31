@@ -1,10 +1,29 @@
 import PhotosUI
-import StationheadDesignSystem
 import SwiftUI
+
+enum ReportSheetLayout {
+  static let initialHeight: CGFloat = 404
+}
 
 enum SubmissionState: Equatable {
   case idle
   case submitting
+}
+
+struct SubmissionPresentation {
+  let shouldDismiss: Bool
+  let error: BugReporterError?
+}
+
+func submissionPresentation(
+  for result: Result<Void, BugReporterError>
+) -> SubmissionPresentation {
+  switch result {
+  case .success:
+    return SubmissionPresentation(shouldDismiss: true, error: nil)
+  case .failure(let error):
+    return SubmissionPresentation(shouldDismiss: false, error: error)
+  }
 }
 
 enum ReportFlowStep: Equatable {
@@ -21,10 +40,11 @@ struct BugReportBottomSheet: View {
   @State private var selectedImages: [UIImage] = []
   @State private var showImagePicker = false
   @State private var submissionState: SubmissionState = .idle
+  @State private var submissionError: BugReporterError?
   @FocusState private var focusedField: Field?
 
   @State private var useFullScreen = false
-  @State private var height: CGFloat = 364
+  @State private var height: CGFloat = ReportSheetLayout.initialHeight
   var heightUpdateCallback: (CGFloat, Bool) -> Void = { _, _ in }
 
   private let maxDescriptionLength = 2500
@@ -38,13 +58,19 @@ struct BugReportBottomSheet: View {
   let prefillEmail: String?
   let prefillImage: UIImage?
 
-  let onSubmit: (BugReportValues, @escaping () -> Void) -> Void
+  let onSubmit: (
+    BugReportValues,
+    @escaping (Result<Void, BugReporterError>) -> Void
+  ) -> Void
 
   init(
     prefillDescription: String? = nil,
     prefillEmail: String? = nil,
     prefillImage: UIImage?,
-    onSubmit: @escaping (BugReportValues, @escaping () -> Void) -> Void
+    onSubmit: @escaping (
+      BugReportValues,
+      @escaping (Result<Void, BugReporterError>) -> Void
+    ) -> Void
   ) {
     self.prefillDescription = prefillDescription
     self.prefillEmail = prefillEmail
@@ -69,7 +95,6 @@ struct BugReportBottomSheet: View {
           height = newSize.height
         }
       }
-      .background(Color.bgDefault)
       .sheet(
         isPresented: $showImagePicker
       ) {
@@ -94,6 +119,19 @@ struct BugReportBottomSheet: View {
         }
       }
       .preferredColorScheme(.dark)
+      .alert(
+        ZeroBugsStrings.value("submission.error.title"),
+        isPresented: Binding(
+          get: { submissionError != nil },
+          set: { if !$0 { submissionError = nil } }
+        ),
+        actions: {
+          Button(ZeroBugsStrings.value("common.ok"), role: .cancel) {}
+        },
+        message: {
+          Text(submissionError?.localizedDescription ?? "")
+        }
+      )
   }
 
   @ViewBuilder
@@ -120,15 +158,15 @@ struct BugReportBottomSheet: View {
   private var formView: some View {
     VStack {
       headerView
-      VStack(spacing: 16) {
+      VStack(spacing: 20) {
         emailField
         descriptionField
         Spacer()
         imageAttachments
       }
       .frame(maxHeight: .infinity)
-      .padding(.horizontal, 16)
-      .padding(.bottom, 16)
+      .padding(.horizontal, 20)
+      .padding(.bottom, 20)
     }
   }
 
@@ -144,21 +182,25 @@ struct BugReportBottomSheet: View {
         Button(
           action: { dismiss() },
           label: {
-            IconImage(.close, size: .init(width: 24, height: 24))
+            Image(systemName: "xmark")
+              .font(.body.weight(.semibold))
+              .frame(width: 28, height: 28)
               .foregroundStyle(Color.fgDefault)
           }
         )
         Spacer()
         sendButton
       }
-      .padding(.horizontal, 16)
-      .padding(.vertical, 12)
+      .padding(.horizontal, 20)
+      .padding(.vertical, 14)
       .frame(maxWidth: .infinity)
       Text(titleForReportType)
         .foregroundStyle(.primary)
-        .font(.body.bold())
+        .font(.title3.weight(.semibold))
+        .lineLimit(1)
+        .minimumScaleFactor(0.85)
     }
-    .frame(height: 56)
+    .frame(height: 64)
   }
 
   private var sendButton: some View {
@@ -174,27 +216,32 @@ struct BugReportBottomSheet: View {
             images: selectedImages,
             reportType: selectedReportType ?? .bug
           )
-        ) {
-          dismiss()
+        ) { result in
+          let presentation = submissionPresentation(for: result)
+          if presentation.shouldDismiss {
+            dismiss()
+          }
+          submissionError = presentation.error
           submissionState = .idle
         }
       },
       label: {
         if submissionState == .submitting {
           ProgressView()
-            .padding(.horizontal, 16)
-            .frame(height: 32)
+            .tint(Color.fgOnAccent)
+            .padding(.horizontal, 18)
+            .frame(height: 36)
             .background(
-              canSubmit ? Color.bgAccentEmphasis : Color.bgMuted,
+              Color.bgAccentEmphasis,
               in: Capsule()
             )
         } else {
-          Text("Send")
-            .font(.footnote)
+          Text(ZeroBugsStrings.value("common.send"))
+            .font(.callout)
             .fontWeight(.semibold)
-            .foregroundStyle(canSubmit ? Color.fgDefault : Color.fgSubtle)
-            .padding(.horizontal, 16)
-            .frame(height: 32)
+            .foregroundStyle(canSubmit ? Color.fgOnAccent : Color.fgSubtle)
+            .padding(.horizontal, 18)
+            .frame(height: 36)
             .background(
               canSubmit ? Color.bgAccentEmphasis : Color.bgMuted,
               in: Capsule()
@@ -207,15 +254,15 @@ struct BugReportBottomSheet: View {
 
   private func fieldTitle(text: String) -> some View {
     Text(text)
-      .font(.footnote)
+      .font(.subheadline)
       .foregroundStyle(Color.fgMuted)
   }
 
   private var emailField: some View {
     VStack(alignment: .leading, spacing: 2) {
-      fieldTitle(text: "Email Address")
-      TextField("Your email address", text: $email)
-        .font(.callout)
+      fieldTitle(text: ZeroBugsStrings.value("form.email.title"))
+      TextField(ZeroBugsStrings.value("form.email.placeholder"), text: $email)
+        .font(.body)
         .tint(Color.fgAccent)
         .keyboardType(.emailAddress)
         .textContentType(.emailAddress)
@@ -232,13 +279,13 @@ struct BugReportBottomSheet: View {
   private var descriptionField: some View {
     VStack(alignment: .leading, spacing: 2) {
       HStack {
-        fieldTitle(text: "Description")
+        fieldTitle(text: ZeroBugsStrings.value("form.description.title"))
       }
 
       ZStack(alignment: .topLeading) {
         if description.isEmpty {
           Text(descriptionPlaceholder)
-            .font(.callout)
+            .font(.body)
             .foregroundStyle(Color.fgSubtle)
         }
         CustomTextEditor(
@@ -278,9 +325,9 @@ struct BugReportBottomSheet: View {
       Image(uiImage: image)
         .resizable()
         .aspectRatio(contentMode: .fill)
-        .frame(width: 40, height: 64)
+        .frame(width: 100, height: 160)
         .clipped()
-        .cornerRadius(4)
+        .cornerRadius(8)
     }
 
 //      if index > 0 {
@@ -323,8 +370,8 @@ struct BugReportBottomSheet: View {
         ProgressView()
           .scaleEffect(1.2)
       }
-      Text("Sending report...")
-        .font(.subheadline)
+      Text(ZeroBugsStrings.value("submission.sending"))
+        .font(.body)
         .foregroundColor(.secondary)
     }
     .frame(maxWidth: .infinity)
@@ -339,20 +386,20 @@ struct BugReportBottomSheet: View {
 
   private var titleForReportType: String {
     switch selectedReportType {
-    case .bug, .none: return "Report an issue"
-    case .question: return "Ask a question"
-    case .suggestion: return "Suggest a feature"
+    case .bug, .none: return ZeroBugsStrings.value("report_type.bug")
+    case .question: return ZeroBugsStrings.value("report_type.question")
+    case .suggestion: return ZeroBugsStrings.value("report_type.suggestion")
     }
   }
 
   private var descriptionPlaceholder: String {
     switch selectedReportType {
     case .bug, .none:
-      return "Briefly explain the issue you're experiencing, or describe what's not working."
+      return ZeroBugsStrings.value("form.description.bug_placeholder")
     case .suggestion:
-      return "Briefly describe a feature you would like to see added to the app."
+      return ZeroBugsStrings.value("form.description.suggestion_placeholder")
     case .question:
-      return "Ask your question here."
+      return ZeroBugsStrings.value("form.description.question_placeholder")
     }
   }
 }
@@ -449,7 +496,8 @@ struct CustomTextEditor: UIViewRepresentable {
   func makeUIView(context: Context) -> UITextView {
     let textView = UITextView()
     textView.delegate = context.coordinator
-    textView.font = UIFont.systemFont(ofSize: 16)
+    textView.font = UIFont.preferredFont(forTextStyle: .body)
+    textView.adjustsFontForContentSizeCategory = true
     textView.backgroundColor = UIColor.clear
     textView.isScrollEnabled = true
     textView.isEditable = true

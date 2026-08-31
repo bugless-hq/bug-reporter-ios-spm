@@ -1,6 +1,5 @@
 import UIKit
 import SwiftUI
-import StationheadDesignSystem
 
 /// Represents the type of report being submitted
 public enum ReportType: String, CaseIterable {
@@ -12,23 +11,23 @@ public enum ReportType: String, CaseIterable {
   public var displayName: String {
     switch self {
     case .bug:
-      return "Report an issue"
+      return ZeroBugsStrings.value("report_type.bug")
     case .suggestion:
-      return "Suggest a feature"
+      return ZeroBugsStrings.value("report_type.suggestion")
     case .question:
-      return "Ask a question"
+      return ZeroBugsStrings.value("report_type.question")
     }
   }
 
   /// Icon name for UI
-  public var iconName: Icon {
+  public var iconName: String {
     switch self {
     case .bug:
-      return .warning
+      return "exclamationmark.triangle.fill"
     case .suggestion:
-      return .lightbulb
+      return "lightbulb.fill"
     case .question:
-      return .help
+      return "questionmark.circle.fill"
     }
   }
 

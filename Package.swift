@@ -15,20 +15,14 @@ let package = Package(
       targets: ["ZeroBugs"]
     )
   ],
-  dependencies: [
-    .package(
-      url: "https://github.com/stationhead/stationhead-icons.git",
-      from: "0.1.11"
-    )
-  ],
+  dependencies: [],
   targets: [
     // Targets are the basic building blocks of a package, defining a module or a test suite.
     // Targets can depend on other targets in this package and products from dependencies.
     .target(
       name: "ZeroBugs",
-      dependencies: [
-        .product(name: "StationheadDesignSystem", package: "stationhead-icons")
-      ]
+      dependencies: [],
+      resources: [.process("Resources")]
     ),
     .testTarget(
       name: "ZeroBugsTests",

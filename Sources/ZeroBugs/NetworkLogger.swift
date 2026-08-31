@@ -90,13 +90,13 @@ actor NetworkLoggerActor {
     let completedEntry = NetworkLogEntry(
       timestamp: request.timestamp,
       method: request.method ?? "GET",
-      url: request.url,
+      url: request.url.map(Sanitizer.sanitizeURL),
       headers: Sanitizer.extractHeaders(
         from: request.headers
       ),
       requestBody: Sanitizer.extractRequestBody(from: request.body),
       responseStatus: response.statusCode,
-      responseHeaders: response.headers,
+      responseHeaders: Sanitizer.extractHeaders(from: response.headers),
       responseBody: Sanitizer.extractResponseBody(from: response.body),
       duration: response.taskDuration,
       error: response.error?.localizedDescription,
@@ -257,7 +257,7 @@ class ZeroBugsURLProtocol: URLProtocol, @unchecked Sendable {
     // Create network log entry
     let entry = NetworkLogEntry(
       method: method,
-      url: url.absoluteString,
+      url: Sanitizer.sanitizeURL(url.absoluteString),
       headers: Sanitizer.extractHeaders(
         from: request.allHTTPHeaderFields
       ),
@@ -344,10 +344,16 @@ class ZeroBugsURLProtocol: URLProtocol, @unchecked Sendable {
   }
 }
 
-private struct Sanitizer {
+struct Sanitizer {
   private static let sensitiveHeaders: Set<String> = [
-    "Authorization", "X-API-Key", "X-Auth-Token", "Cookie", "Set-Cookie",
-    "X-Access-Token", "X-Refresh-Token", "Bearer", "Basic",
+    "authorization", "proxy-authorization", "x-api-key", "x-auth-token", "cookie",
+    "set-cookie", "x-access-token", "x-refresh-token", "x-zerobugs-project-key",
+  ]
+
+  private static let sensitiveFieldNames: Set<String> = [
+    "apikey", "api_key", "access_token", "refresh_token", "token", "key", "project_key",
+    "secret", "client_secret", "password", "pwd", "session", "authorization", "bearer",
+    "basic", "card", "credit", "payment",
   ]
 
   /// Limit string length and add truncation indicator if needed
@@ -359,7 +365,27 @@ private struct Sanitizer {
 
   /// Limit URL length
   static func limit(url: String, toLength: Int) -> String {
-    return limitString(url, to: toLength)
+    return limitString(sanitizeURL(url), to: toLength)
+  }
+
+  static func sanitizeURL(_ url: String) -> String {
+    guard var components = URLComponents(string: url) else {
+      return redactSensitiveData(from: url)
+    }
+
+    if components.user != nil {
+      components.user = "REDACTED"
+    }
+    if components.password != nil {
+      components.password = "REDACTED"
+    }
+    components.queryItems = components.queryItems?.map { item in
+      guard sensitiveFieldNames.contains(item.name.lowercased()) else { return item }
+      return URLQueryItem(name: item.name, value: "[REDACTED]")
+    }
+    components.fragment = nil
+
+    return components.string ?? redactSensitiveData(from: url)
   }
 
   /// Limit error message length
@@ -380,9 +406,7 @@ private struct Sanitizer {
 
     var sanitized: [String: String] = [:]
     for (key, value) in sortedHeaders {
-      let isSensitive = Self.sensitiveHeaders.contains { sensitiveHeader in
-        key.lowercased() == sensitiveHeader.lowercased()
-      }
+      let isSensitive = Self.sensitiveHeaders.contains(key.lowercased())
 
       if isSensitive {
         sanitized[key] = "[REDACTED]"
@@ -444,26 +468,31 @@ private struct Sanitizer {
   static func redactSensitiveData(from string: String) -> String {
     var redacted = string
 
-    // Common sensitive patterns to redact
-    let sensitivePatterns: [[String]] = [
-      // API keys and tokens
-      ["apikey", "api_key", "token", "key", "secret", "password", "pwd"],
-      // Common auth patterns
-      ["bearer", "basic", "authorization"],
-      // Credit card patterns (simple)
-      ["card", "credit", "payment"],
-    ]
+    for fieldName in sensitiveFieldNames {
+      let escapedName = NSRegularExpression.escapedPattern(for: fieldName)
+      let jsonRegex = try? NSRegularExpression(
+        pattern: "(\"\(escapedName)\"\\s*:\\s*\")[^\"]*",
+        options: [.caseInsensitive]
+      )
+      let jsonRange = NSRange(redacted.startIndex..<redacted.endIndex, in: redacted)
+      redacted = jsonRegex?.stringByReplacingMatches(
+        in: redacted,
+        options: [],
+        range: jsonRange,
+        withTemplate: "$1[REDACTED]"
+      ) ?? redacted
 
-    for patterns in sensitivePatterns {
-      for pattern in patterns {
-        // Case-insensitive replacement of potential sensitive values
-        let regex = try? NSRegularExpression(
-          pattern: "(\"\(pattern)\"\\s*:\\s*\")[^\"]*", options: [.caseInsensitive])
-        let range = NSRange(location: 0, length: redacted.count)
-        redacted =
-          regex?.stringByReplacingMatches(
-            in: redacted, options: [], range: range, withTemplate: "$1[REDACTED]") ?? redacted
-      }
+      let formRegex = try? NSRegularExpression(
+        pattern: "(^|[&;\\s])\(escapedName)=([^&;\\s]*)",
+        options: [.caseInsensitive]
+      )
+      let formRange = NSRange(redacted.startIndex..<redacted.endIndex, in: redacted)
+      redacted = formRegex?.stringByReplacingMatches(
+        in: redacted,
+        options: [],
+        range: formRange,
+        withTemplate: "$1\(fieldName)=[REDACTED]"
+      ) ?? redacted
     }
 
     return redacted

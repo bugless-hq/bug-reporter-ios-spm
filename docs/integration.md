@@ -1,0 +1,210 @@
+# Integration and privacy
+
+## Present the report flow
+
+After `ZeroBugsReporter.configure(apiURL:projectKey:)` runs, a device shake
+automatically opens the report-type selector unless the user disabled shake
+reporting from that selector.
+
+Present the same flow from your own UI:
+
+```swift
+ZeroBugsReporter.presentBugReportForm(completion: nil)
+```
+
+Run work after a successful manual submission:
+
+```swift
+ZeroBugsReporter.presentBugReportForm {
+  Task { @MainActor in
+    // Update application UI or analytics.
+  }
+}
+```
+
+To register one callback for successful shake submissions:
+
+```swift
+ZeroBugsReporter.set(submissionCallback: {
+  // This callback is Sendable; hop to MainActor for UI work.
+})
+```
+
+The SDK prevents a second report sheet from being presented over an existing
+0bugs sheet.
+
+## User context
+
+```swift
+ZeroBugsReporter.set(userId: 42)
+ZeroBugsReporter.set(username: "customer-handle")
+ZeroBugsReporter.set(userEmail: "customer@example.com")
+ZeroBugsReporter.setAttribute(key: "plan", value: "pro")
+ZeroBugsReporter.setAttribute(key: "workspace", value: "mobile")
+```
+
+Passing `nil` removes an attribute:
+
+```swift
+ZeroBugsReporter.setAttribute(key: "workspace", value: nil)
+```
+
+Only send context you are allowed to associate with a support report. Avoid
+access tokens, session identifiers, precise location, health information, and
+payment data.
+
+On logout, clear user metadata and diagnostic state:
+
+```swift
+ZeroBugsReporter.reset()
+ZeroBugsReporter.clearAllLogs()
+ZeroBugsReporter.set(gatherAttachmentsBlock: { [] })
+```
+
+If the next user should have different report callbacks or attachment
+providers, configure them again after login.
+
+## Application logs
+
+```swift
+ZeroBugsReporter.log("Profile screen opened")
+ZeroBugsReporter.log("Cached response used", level: .debug)
+ZeroBugsReporter.log("Request failed", level: .error)
+```
+
+Available levels are `.debug`, `.info`, `.warning`, `.error`, and `.critical`.
+The source filename and line are captured automatically. Logs are held in a
+bounded in-memory history and added to the next report.
+
+Clear captured logs when they are no longer relevant:
+
+```swift
+ZeroBugsReporter.clearAllLogs()
+```
+
+Treat log messages as report content. Do not log credentials or customer data
+that should not be uploaded with a report.
+
+## Attachments
+
+The attachment provider executes asynchronously when the report form opens:
+
+```swift
+ZeroBugsReporter.set(gatherAttachmentsBlock: {
+  let payload = Data("{\"queueDepth\":0}".utf8)
+  return [
+    Attachment(
+      data: payload,
+      filename: "diagnostics.json",
+      mimeType: "application/json"
+    )
+  ]
+})
+```
+
+For the hosted pilot, return no more than three text or JSON attachments and
+keep the complete multipart request below 20 MB. Generate diagnostics in
+memory, omit secrets, and avoid files the user did not reasonably expect to
+share. The current client omits the attachment collection if its combined size
+exceeds 15 MB.
+
+## Network capture
+
+Network capture is optional. It instruments only URLSession objects created
+from a configuration passed to `configureNetworkLogging`:
+
+```swift
+let configuration = URLSessionConfiguration.default
+var logging = NetworkLoggingConfig()
+logging.excludedDomains = [
+  "auth.example.com",
+  "payments.example.com"
+]
+logging.excludedPaths = [
+  "/v1/account/export"
+]
+
+ZeroBugsReporter.configureNetworkLogging(
+  urlSessionConfig: configuration,
+  loggingConfig: logging
+)
+
+let session = URLSession(configuration: configuration)
+```
+
+Configure logging before constructing the URLSession. To stop intercepting new
+requests from that configuration:
+
+```swift
+ZeroBugsReporter.disableNetworkLogging(for: configuration)
+```
+
+The SDK redacts common authentication headers, sensitive URL query items, and
+common credential-shaped body fields before storing captured entries. Other
+fields can still be sensitive. This is best-effort protection, not a data-loss-
+prevention boundary. Exclude sensitive hosts and paths, audit the captured
+payloads for your API, and do not enable network capture where policy or
+regulation prohibits it.
+
+### Manual network entries
+
+Custom network stacks can add a completed request and response pair:
+
+```swift
+let request = NetworkRequest(
+  timestamp: Date(),
+  method: "GET",
+  url: "https://api.example.com/v1/pets",
+  headers: ["Accept": "application/json"],
+  body: nil,
+  size: 0
+)
+
+let responseBody = Data("{\"items\":[]}".utf8)
+let response = NetworkResponse(
+  body: responseBody,
+  taskDuration: 0.24,
+  statusCode: 200,
+  headers: ["Content-Type": "application/json"],
+  size: Int64(responseBody.count)
+)
+
+ZeroBugsReporter.logNetworkRequest(
+  request: request,
+  response: response
+)
+```
+
+Manual request headers and request/response bodies use the same best-effort
+redaction. Treat manually supplied response headers as potentially sensitive.
+
+## Data included in a report
+
+Depending on configuration and user input, a report can contain:
+
+- Description and report type
+- Reporter email, user ID, username, and custom attributes
+- App version and build number
+- iOS version and device model identifier
+- The screenshot captured when the form opened and user-added images
+- Application and network logs
+- App-generated attachments
+- The source IP observed by the server
+
+Screenshots, request bodies, logs, and attachments can contain personal data.
+Document this collection in the host app's privacy disclosures, minimize it,
+and provide an appropriate user-facing explanation before submission.
+
+## Errors and tenant state
+
+The report form remains open when submission fails and displays the server or
+transport error. Common server responses include:
+
+- `401`: missing or invalid project key
+- `403`: revoked key, suspended tenant, or rejected submission
+- `413`: request or file exceeds configured limits
+- `415`: unsupported attachment or screenshot type
+- `429`: project or IP rate limit exceeded
+
+The SDK project key selects exactly one server-side project. Never add caller-
+selected organization or project IDs to the report payload.

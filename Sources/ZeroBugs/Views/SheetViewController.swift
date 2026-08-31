@@ -20,7 +20,10 @@ class SheetViewController: UIViewController {
     prefillDescription: String? = nil,
     prefillEmail: String? = nil,
     prefillImage: UIImage?,
-    onSubmit: @escaping (BugReportValues, @escaping () -> Void) -> Void,
+    onSubmit: @escaping (
+      BugReportValues,
+      @escaping (Result<Void, BugReporterError>) -> Void
+    ) -> Void,
     view: BugReportBottomSheet? = nil,
     application: UIApplication = UIApplication.shared,
   ) {
@@ -98,7 +101,7 @@ class SheetViewController: UIViewController {
       hostedView.topAnchor.constraint(equalTo: view.topAnchor),
       hostedView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
       hostedView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-      hostedView.heightAnchor.constraint(equalToConstant: 364),
+      hostedView.heightAnchor.constraint(equalToConstant: ReportSheetLayout.initialHeight),
     ])
 
     hostingController.didMove(toParent: self)

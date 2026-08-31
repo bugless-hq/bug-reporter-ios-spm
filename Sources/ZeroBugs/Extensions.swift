@@ -106,7 +106,12 @@ extension UIDevice {
 extension UIWindow {
   override open func motionEnded(_ motion: UIEvent.EventSubtype, with event: UIEvent?) {
     super.motionEnded(motion, with: event)
-    guard !UserDefaults.standard.bool(forKey: "isShakeToReportDisabled") else { return }
+    guard shouldPresentBugReport(
+      for: motion,
+      isDisabled: UserDefaults.standard.bool(forKey: "isShakeToReportDisabled")
+    ) else {
+      return
+    }
     Task { @MainActor in
       ZeroBugsReporter.presentBugReportForm(
         completion: {
@@ -117,4 +122,11 @@ extension UIWindow {
       )
     }
   }
+}
+
+func shouldPresentBugReport(
+  for motion: UIEvent.EventSubtype,
+  isDisabled: Bool
+) -> Bool {
+  motion == .motionShake && !isDisabled
 }

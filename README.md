@@ -1,201 +1,235 @@
-# ZeroBugs
+# 0bugs iOS SDK
 
-A comprehensive bug reporting SDK for iOS applications with network logging capabilities.
+The official Swift Package for collecting in-app bug reports and feedback with
+[0bugs](https://github.com/0bugs-hq).
+
+The SDK presents a native feedback flow, captures the current screen, includes
+app and device metadata, and sends the report to the 0bugs project identified
+by your project key. Reports can be opened by shaking the device or from your
+own UI.
 
 ## Features
 
-- 📝 **Unified Logging**: Combines regular logs and network requests in a single timeline
-- 🔒 **Client-Side Security**: Sanitizes sensitive data before transmission
-- ⚙️ **Per-Configuration Control**: Enable network logging on specific URLSession configurations
-- 📱 **iOS 15+ Support**: Modern Swift concurrency and SwiftUI integration
-- 🎯 **Non-Invasive**: Minimal impact on app performance and networking
-
-## Installation
-
-Add ZeroBugs to your project using Swift Package Manager:
-
-```swift
-.package(url: "https://github.com/your-org/zerobugs", from: "1.0.0")
-```
-
-## Quick Start
-
-### Basic Logging
-
-```swift
-import ZeroBugs
-
-// Log messages
-ZeroBugsReporter.log("User logged in", level: .info)
-ZeroBugsReporter.log("Network error occurred", level: .error)
-```
-
-### Network Logging
-
-Enable network logging for specific URLSession configurations:
-
-```swift
-// Method 1: Enable logging on existing configuration
-let config = URLSessionConfiguration.default
-ZeroBugsReporter.enableNetworkLogging(for: config)
-let session = URLSession(configuration: config)
-
-// Method 2: Use convenience method to create logged session
-let loggedSession = NetworkLogger.createLoggedSession()
-
-// Method 3: Create logged session with custom configuration
-let customConfig = URLSessionConfiguration.ephemeral
-let customSession = NetworkLogger.createLoggedSession(configuration: customConfig)
-
-// All requests made with these sessions will be logged
-loggedSession.dataTask(with: url) { data, response, error in
-    // Your network handling code
-}.resume()
-```
-
-### Manual Network Logging
-
-For custom networking implementations:
-
-```swift
-// Log a request
-let requestId = ZeroBugsReporter.logNetworkRequest(
-    method: "POST",
-    url: "https://api.example.com/data",
-    headers: ["Content-Type": "application/json"],
-    body: jsonData
-)
-
-// Log the response
-ZeroBugsReporter.logNetworkResponse(
-    requestId: requestId,
-    statusCode: 200,
-    headers: responseHeaders,
-    body: responseData,
-    duration: 0.5
-)
-```
-
-### Bug Report Submission
-
-```swift
-// Present the bug report form
-ZeroBugsReporter.presentBugReportForm()
-
-// Or submit programmatically
-try await ZeroBugsReporter.submitBugReport(
-    title: "App crashed on login",
-    description: "The app crashes when I try to log in with my credentials",
-    screenshots: [screenshot],
-    userId: "user123"
-)
-```
-
-## Configuration
-
-### Network Logging Configuration
-
-```swift
-var config = NetworkLoggingConfig()
-config.logHeaders = true
-config.logRequestBody = true
-config.logResponseBody = true
-config.maxBodySize = 2048
-config.excludedDomains = ["analytics.example.com"]
-config.sensitiveHeaders = ["Authorization", "X-API-Key"]
-
-ZeroBugsReporter.configureNetworkLogging(config)
-```
-
-### Shake Gesture
-
-The SDK automatically presents the bug report form when the device is shaken. This can be customized by overriding the shake gesture handling.
-
-## API Reference
-
-### ZeroBugsReporter
-
-#### Network Logging
-- `enableNetworkLogging(for:)` - Enable logging for a URLSessionConfiguration
-- `disableNetworkLogging(for:)` - Disable logging for a URLSessionConfiguration
-- `configureNetworkLogging(_:)` - Configure global logging settings
-
-#### Manual Logging
-- `log(_:level:file:line:)` - Log a message
-- `logNetworkRequest(method:url:headers:body:)` - Manually log a network request
-- `logNetworkResponse(requestId:statusCode:headers:body:error:duration:)` - Manually log a network response
-
-#### Bug Reporting
-- `presentBugReportForm(prefillTitle:prefillDescription:application:)` - Present the bug report UI
-- `submitBugReport(title:description:screenshots:userId:userHandle:)` - Submit a bug report programmatically
-
-#### Log Management
-- `clearLogs()` - Clear regular logs
-- `clearNetworkLogs()` - Clear network logs
-- `clearAllLogs()` - Clear all logs
-- `getNetworkLogs()` - Retrieve network logs
-
-### NetworkLogger
-
-Direct access to network logging functionality:
-
-- `NetworkLogger.enableLogging(for:)` - Enable logging for a configuration
-- `NetworkLogger.disableLogging(for:)` - Disable logging for a configuration
-- `NetworkLogger.createLoggedSession(configuration:)` - Create URLSession with logging enabled
-- `NetworkLogger.createLoggedSession(configuration:delegate:delegateQueue:)` - Create URLSession with logging and custom delegate
-
-## Data Model
-
-### UnifiedLogEntry
-
-The SDK uses a unified log entry system that combines regular logs and network logs:
-
-```swift
-public struct UnifiedLogEntry {
-    let timestamp: String
-    let type: LogEntryType // .regular or .network
-    
-    // Regular log fields
-    let level: String?
-    let message: String?
-    let file: String?
-    let line: UInt?
-    
-    // Network log fields
-    let id: String?
-    let method: String?
-    let url: String?
-    let headers: [String: String]?
-    let requestBody: String?
-    let responseStatus: Int?
-    let responseHeaders: [String: String]?
-    let responseBody: String?
-    let duration: TimeInterval?
-    let error: String?
-    let requestSize: Int64?
-    let responseSize: Int64?
-}
-```
-
-## Security & Privacy
-
-- **Client-Side Sanitization**: Sensitive headers and body content are redacted before transmission
-- **Configurable Filtering**: Exclude specific domains, paths, or headers from logging
-- **Size Limits**: Large request/response bodies are truncated with size indicators
-- **No Global Interception**: Network logging only affects configured URLSession instances
-
-## Performance
-
-- **Non-Blocking Operations**: All logging operations use background tasks
-- **Circular Buffers**: Automatic cleanup prevents memory growth (500 network logs, 1500 regular logs)
-- **Minimal Overhead**: Logging only occurs for explicitly configured sessions
+- Native report flow for bugs, suggestions, and questions
+- Shake-to-report and manual presentation
+- Automatic screenshot, app version, OS version, and device metadata
+- User identity and custom attributes
+- App logs and optional URLSession network capture
+- Async text and JSON attachments
+- English, Spanish, Catalan, and Ukrainian report UI
+- No third-party package dependencies
 
 ## Requirements
 
-- iOS 15.0+
-- Swift 5.9+
-- Xcode 15.0+
+- iOS 15 or newer
+- Xcode 16.3 or newer
+- Swift 6.1 or newer
+
+## Installation
+
+### Xcode
+
+1. Open your project in Xcode.
+2. Select **File > Add Package Dependencies**.
+3. Enter:
+
+   ```text
+   https://github.com/0bugs-hq/bug-reporter-ios-spm
+   ```
+
+4. Select **Exact Version** and enter `0.0.1`.
+5. Add the `ZeroBugs` product to your application target.
+
+### Package.swift
+
+```swift
+dependencies: [
+  .package(
+    url: "https://github.com/0bugs-hq/bug-reporter-ios-spm.git",
+    exact: "0.0.1"
+  )
+],
+targets: [
+  .target(
+    name: "YourApp",
+    dependencies: [
+      .product(
+        name: "ZeroBugs",
+        package: "bug-reporter-ios-spm"
+      )
+    ]
+  )
+]
+```
+
+The pilot repository is private. See the
+[installation guide](docs/installation.md) for repository authentication,
+environment configuration, and local development.
+
+## Quick start
+
+Get the iOS project key and ingestion URL from your 0bugs project settings,
+then configure the SDK once during application launch:
+
+```swift
+import SwiftUI
+import ZeroBugs
+
+@main
+struct ExampleApp: App {
+  init() {
+    if let endpoint = URL(string: "https://api.example.com/api/reports") {
+      ZeroBugsReporter.configure(
+        apiURL: endpoint,
+        projectKey: "<ios-project-key>"
+      )
+    }
+  }
+
+  var body: some Scene {
+    WindowGroup {
+      ContentView()
+    }
+  }
+}
+```
+
+The endpoint must be the full report-ingestion URL ending in `/api/reports`.
+The project key is sent as `X-ZeroBugs-Project-Key`; do not use an admin JWT or
+an organization identifier in the SDK.
+
+Shake the device to open the feedback flow. To expose reporting from a button
+or settings screen as well:
+
+```swift
+Button("Send feedback") {
+  ZeroBugsReporter.presentBugReportForm(completion: nil)
+}
+```
+
+When the form opens, the SDK captures the current application window. The user
+chooses the report type, enters an email and description, reviews the
+screenshot, and sends the report.
+
+## Add user context
+
+Set known user data after sign-in so reports are easier to diagnose:
+
+```swift
+ZeroBugsReporter.set(userId: 42)
+ZeroBugsReporter.set(username: "customer-handle")
+ZeroBugsReporter.set(userEmail: "customer@example.com")
+ZeroBugsReporter.setAttribute(key: "subscription", value: "pro")
+```
+
+Clear report context and captured logs when the user signs out:
+
+```swift
+ZeroBugsReporter.reset()
+ZeroBugsReporter.clearAllLogs()
+ZeroBugsReporter.set(gatherAttachmentsBlock: { [] })
+```
+
+Only attach identity or attributes that your privacy policy allows you to send.
+
+## Add diagnostic logs
+
+```swift
+ZeroBugsReporter.log("Checkout opened")
+ZeroBugsReporter.log("Payment request failed", level: .error)
+```
+
+The SDK keeps a bounded in-memory log history and includes it with the next
+report. Never write passwords, tokens, health data, payment details, or other
+sensitive values to diagnostic logs.
+
+## Add attachments
+
+Register an async provider when a report should include app-generated text or
+JSON diagnostics:
+
+```swift
+ZeroBugsReporter.set(gatherAttachmentsBlock: {
+  let data = Data("{\"syncState\":\"idle\"}".utf8)
+  return [Attachment(data: data, filename: "diagnostics.json")]
+})
+```
+
+The provider runs when the form opens. Keep it fast, return no more than three
+text or JSON files, and keep the complete request below the limits configured
+for your 0bugs tenant.
+
+## Network capture
+
+Network capture is opt-in and applies only to URLSession instances created from
+a configuration you pass to the SDK:
+
+```swift
+let configuration = URLSessionConfiguration.default
+var logging = NetworkLoggingConfig()
+logging.excludedDomains = ["payments.example.com", "auth.example.com"]
+
+ZeroBugsReporter.configureNetworkLogging(
+  urlSessionConfig: configuration,
+  loggingConfig: logging
+)
+
+let session = URLSession(configuration: configuration)
+```
+
+Common authentication headers, sensitive URL query items, and credential-shaped
+body fields receive built-in redaction, but redaction is best effort. Treat all
+captured fields as potentially sensitive. Exclude sensitive domains and paths,
+review what your app sends, and obtain any consent required by your privacy
+policy. See the [integration and privacy guide](docs/integration.md#network-capture).
+
+## Local development
+
+The iOS Simulator can reach an API running on the same Mac through loopback:
+
+```swift
+ZeroBugsReporter.configure(
+  apiURL: URL(string: "http://127.0.0.1:3000/api/reports")!,
+  projectKey: "<local-project-key>"
+)
+```
+
+A physical device cannot use the Mac's `127.0.0.1`. Use the Mac's reachable LAN
+address or an HTTPS development endpoint and configure the required local
+network and App Transport Security permissions only for development builds.
+
+## Documentation
+
+- [Installation and environment setup](docs/installation.md)
+- [Integration, privacy, and API examples](docs/integration.md)
+- [Troubleshooting](docs/troubleshooting.md)
+
+## SDK behavior and security
+
+- Reports are scoped by the server-resolved project key.
+- The SDK does not send dashboard sessions or user JWTs.
+- Screenshots and attachments may contain personal data; disclose and minimize
+  collection appropriately.
+- Revoked keys and suspended tenants cannot submit new reports.
+- Failed submissions remain in the form and display an error to the user.
+
+## Development
+
+Run package tests in an available iOS Simulator:
+
+```bash
+bin/test-ios
+```
+
+Build without running tests:
+
+```bash
+xcodebuild \
+  -scheme ZeroBugs \
+  -destination 'generic/platform=iOS Simulator' \
+  build
+```
 
 ## License
 
-[Your License Here] 
+0bugs iOS SDK is available under the terms in [LICENSE](LICENSE).

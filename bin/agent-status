@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+sanitize_remote() { sed -E 's#(https?://)[^/@]+@#\1[REDACTED]@#'; }
+printf '[ios] %s\n' "$repo_root"
+printf 'branch: %s\n' "$(git -C "$repo_root" branch --show-current 2>/dev/null || echo detached)"
+printf 'remote: %s\n' "$(git -C "$repo_root" remote get-url origin 2>/dev/null | sanitize_remote || echo unset)"
+git -C "$repo_root" status --short

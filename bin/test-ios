@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+derived_data="$(mktemp -d "${TMPDIR:-/tmp}/zerobugs-ios-tests.XXXXXX")"
+
+cleanup() {
+  case "$derived_data" in
+    "${TMPDIR:-/tmp}"/zerobugs-ios-tests.*) rm -rf -- "$derived_data" ;;
+    *) echo "Refusing to clean unexpected derived-data path: $derived_data" >&2 ;;
+  esac
+}
+trap cleanup EXIT
+
+device_id="$(xcrun simctl list devices available -j | /usr/bin/python3 -c '
+import json, sys
+data = json.load(sys.stdin)
+devices = [device for runtime in data.get("devices", {}).values() for device in runtime if device.get("isAvailable") and device.get("name", "").startswith("iPhone")]
+booted = next((device for device in devices if device.get("state") == "Booted"), None)
+selected = booted or (devices[0] if devices else None)
+if selected:
+    print(selected["udid"])
+')"
+
+if [ -z "$device_id" ]; then
+  echo "No available iPhone Simulator was found." >&2
+  exit 1
+fi
+
+cd "$repo_root"
+xcodebuild \
+  -scheme ZeroBugs \
+  -destination "platform=iOS Simulator,id=$device_id" \
+  -derivedDataPath "$derived_data" \
+  test

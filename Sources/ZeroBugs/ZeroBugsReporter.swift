@@ -2,15 +2,15 @@ import SwiftUI
 import UIKit
 
 public class ZeroBugsReporter {
-
-  nonisolated(unsafe) static var apiUrl: URL?
+  private static let configurationStore = ReporterConfigurationStore()
 
   private init() {}
 
   public static func configure(
-    apiUrl: URL
+    apiURL: URL,
+    projectKey: String
   ) {
-    self.apiUrl = apiUrl
+    configurationStore.set(apiURL: apiURL, projectKey: projectKey)
   }
 
   public static func set(userEmail: String) {
@@ -160,12 +160,20 @@ public class ZeroBugsReporter {
             userAttributes: await MetadataStorageActor.shared.userAttributes
           )
 
-          let _ = try? await submitBugReport(report)
-          formCompletion()
-          if let completion = completion {
-            completion()
-          } else {
-            await MetadataStorageActor.shared.submissionCallback()
+          do {
+            _ = try await submitBugReport(report)
+            await MainActor.run {
+              formCompletion(.success(()))
+              completion?()
+            }
+            if completion == nil {
+              await MetadataStorageActor.shared.submissionCallback()
+            }
+          } catch {
+            let reporterError = normalizedSubmissionError(error)
+            await MainActor.run {
+              formCompletion(.failure(reporterError))
+            }
           }
         }
       }
@@ -201,20 +209,33 @@ public class ZeroBugsReporter {
       }
   }
 
-  private static func performNetworkRequest(body: Data, boundary: String) async throws -> String {
-    guard let apiUrl else {
-      throw BugReporterError.invalidURL
+  static func makeRequest(body: Data, boundary: String) throws -> URLRequest {
+    guard let configuration = configurationStore.current else {
+      throw BugReporterError.notConfigured
     }
 
-    var request = URLRequest(url: apiUrl)
+    var request = URLRequest(url: configuration.apiURL)
     request.httpMethod = "POST"
     request.setValue(
       "multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type"
     )
+    request.setValue(configuration.projectKey, forHTTPHeaderField: "X-ZeroBugs-Project-Key")
     request.httpBody = body
+    request.timeoutInterval = 30
+    request.cachePolicy = .reloadIgnoringLocalCacheData
+    return request
+  }
 
-    // Submit request using async/await
-    let (data, response) = try await URLSession.shared.data(for: request)
+  static func performNetworkRequest(
+    body: Data,
+    boundary: String,
+    send: @escaping @Sendable (URLRequest) async throws -> (Data, URLResponse) = { request in
+      try await URLSession.shared.data(for: request)
+    }
+  ) async throws -> String {
+    let request = try makeRequest(body: body, boundary: boundary)
+
+    let (data, response) = try await send(request)
 
     guard let httpResponse = response as? HTTPURLResponse else {
       throw BugReporterError.invalidResponse
@@ -233,6 +254,10 @@ public class ZeroBugsReporter {
       return "unknown"
     }
   }
+
+  static func normalizedSubmissionError(_ error: Error) -> BugReporterError {
+    (error as? BugReporterError) ?? .transportError(error.localizedDescription)
+  }
 }
 // MARK: - Response Models
 
@@ -243,21 +268,55 @@ private struct BugReportResponse: Codable {
 // MARK: - Error Types
 
 public enum BugReporterError: LocalizedError, Sendable {
-  case invalidURL
+  case notConfigured
   case invalidResponse
   case serverError(Int, String)
   case encodingError(Error)
+  case transportError(String)
 
   public var errorDescription: String? {
     switch self {
-    case .invalidURL:
-      return "Invalid API URL"
+    case .notConfigured:
+      return ZeroBugsStrings.value("error.not_configured")
     case .invalidResponse:
-      return "Invalid response from server"
+      return ZeroBugsStrings.value("error.invalid_response")
     case .serverError(let code, let message):
-      return "Server error with code: \(code), message: \(message)"
+      return String(
+        format: ZeroBugsStrings.value("error.server"),
+        locale: .current,
+        code,
+        message
+      )
     case .encodingError(let error):
-      return "Failed to encode data: \(error.localizedDescription)"
+      return String(
+        format: ZeroBugsStrings.value("error.encoding"),
+        locale: .current,
+        error.localizedDescription
+      )
+    case .transportError(let message):
+      return message
     }
+  }
+}
+
+private struct ReporterConfiguration: Sendable {
+  let apiURL: URL
+  let projectKey: String
+}
+
+private final class ReporterConfigurationStore: @unchecked Sendable {
+  private let lock = NSLock()
+  private var configuration: ReporterConfiguration?
+
+  var current: ReporterConfiguration? {
+    lock.lock()
+    defer { lock.unlock() }
+    return configuration
+  }
+
+  func set(apiURL: URL, projectKey: String) {
+    lock.lock()
+    defer { lock.unlock() }
+    configuration = ReporterConfiguration(apiURL: apiURL, projectKey: projectKey)
   }
 }
