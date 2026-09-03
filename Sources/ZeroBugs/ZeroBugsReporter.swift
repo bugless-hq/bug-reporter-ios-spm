@@ -2,15 +2,15 @@ import SwiftUI
 import UIKit
 
 public class ZeroBugsReporter {
+  private static let reportIngestionURL = URL(
+    string: "https://zerobugs-api-production.up.railway.app/api/reports"
+  )!
   private static let configurationStore = ReporterConfigurationStore()
 
   private init() {}
 
-  public static func configure(
-    apiURL: URL,
-    projectKey: String
-  ) {
-    configurationStore.set(apiURL: apiURL, projectKey: projectKey)
+  public static func configure(sdkToken: String) {
+    configurationStore.set(sdkToken: sdkToken)
   }
 
   public static func set(userEmail: String) {
@@ -214,12 +214,12 @@ public class ZeroBugsReporter {
       throw BugReporterError.notConfigured
     }
 
-    var request = URLRequest(url: configuration.apiURL)
+    var request = URLRequest(url: reportIngestionURL)
     request.httpMethod = "POST"
     request.setValue(
       "multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type"
     )
-    request.setValue(configuration.projectKey, forHTTPHeaderField: "X-ZeroBugs-Project-Key")
+    request.setValue(configuration.sdkToken, forHTTPHeaderField: "X-ZeroBugs-Project-Key")
     request.httpBody = body
     request.timeoutInterval = 30
     request.cachePolicy = .reloadIgnoringLocalCacheData
@@ -300,8 +300,7 @@ public enum BugReporterError: LocalizedError, Sendable {
 }
 
 private struct ReporterConfiguration: Sendable {
-  let apiURL: URL
-  let projectKey: String
+  let sdkToken: String
 }
 
 private final class ReporterConfigurationStore: @unchecked Sendable {
@@ -314,9 +313,9 @@ private final class ReporterConfigurationStore: @unchecked Sendable {
     return configuration
   }
 
-  func set(apiURL: URL, projectKey: String) {
+  func set(sdkToken: String) {
     lock.lock()
     defer { lock.unlock() }
-    configuration = ReporterConfiguration(apiURL: apiURL, projectKey: projectKey)
+    configuration = ReporterConfiguration(sdkToken: sdkToken)
   }
 }

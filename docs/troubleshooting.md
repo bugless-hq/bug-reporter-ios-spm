@@ -6,8 +6,8 @@
   `https://github.com/0bugs-hq/bug-reporter-ios-spm`.
 - If the repository is private, sign into an authorized GitHub account under
   **Xcode > Settings > Accounts**.
-- During the pilot, select the exact `0.0.1` version.
-- Confirm the authorized GitHub account can see the private `0.0.1` tag.
+- During the pilot, select the exact `0.1.0` version.
+- Confirm the authorized GitHub account can see the private `0.1.0` tag.
 - In CI, use a repository-scoped read-only credential or GitHub App.
 - Reset package caches only after checking access and the dependency rule.
 
@@ -24,23 +24,17 @@
 
 ## “Could not connect to the server”
 
-- Confirm the URL includes the full `/api/reports` path.
-- From Simulator, `127.0.0.1` refers to the development Mac.
-- From a physical device, `127.0.0.1` refers to the device. Use a reachable LAN
-  or HTTPS endpoint instead.
-- Confirm the API listens on a non-loopback interface for physical-device use.
-- Confirm the Mac and device are on the same network and firewall rules allow
-  the API process.
-- Check the host app's Debug-only local-network and App Transport Security
-  settings when using cleartext HTTP.
+- Confirm the device has internet access and can reach the hosted 0bugs service.
+- Confirm a firewall, VPN, or content filter is not blocking the request.
+- Update to the latest SDK release if the hosted endpoint has changed.
 
 ## The server returns 401 or 403
 
-- Confirm the key belongs to the same iOS project being viewed in the admin.
-- Confirm the key has not been revoked or rotated.
+- Confirm the SDK token belongs to the same iOS project being viewed in the admin.
+- Confirm the SDK token has not been revoked or rotated.
 - Confirm the organization and project are active.
 - Never substitute a dashboard token, user JWT, organization ID, or another
-  tenant's project key.
+  tenant's SDK token.
 
 ## The report was sent but is not visible
 
@@ -79,14 +73,14 @@
 
 ## Collect a reproducible test report
 
-Use a non-production project key, a synthetic email, and a unique description.
+Use a non-production SDK token, a synthetic email, and a unique description.
 Submit from the affected device type, then record:
 
 - App version and build
 - iOS version and device model
-- Endpoint environment, without the project-key value
+- SDK version
 - HTTP status or visible error
 - Whether the report and screenshot appear in the correct project
 
-Do not paste project keys, authorization headers, customer report bodies, or
+Do not paste SDK tokens, authorization headers, customer report bodies, or
 screenshots into public issues.

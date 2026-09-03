@@ -45,8 +45,9 @@ imports UIKit. Use Xcode's iOS SDK through the commands above.
   contract change before changing the wire format.
 - Redact Authorization, Cookie, project keys, tokens, passwords, and sensitive
   query/body fields before captured network data leaves the device.
-- Keep the hosted endpoint configurable. Loopback endpoints are simulator-only;
-  validate a reachable HTTPS endpoint on a physical device before release.
+- Keep the hosted ingestion URL internal to the SDK. Public configuration must
+  require only the project SDK token; coordinate an SDK release when the
+  embedded HTTPS endpoint changes.
 - Tests must cover request construction, project-key headers, redaction,
   screenshot/log multipart fields, and server error handling.
 - Run `bin/test-ios` and the generic iOS Simulator build. Device-facing changes also require an Xcode

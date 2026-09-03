@@ -6,9 +6,11 @@ import UIKit
 
 @Suite(.serialized)
 struct ZeroBugsTests {
-  @Test func configuredRequestIncludesProjectKey() throws {
-    let endpoint = try #require(URL(string: "http://127.0.0.1:3000/api/reports"))
-    ZeroBugsReporter.configure(apiURL: endpoint, projectKey: "zb_pk_test")
+  @Test func configuredRequestIncludesSDKToken() throws {
+    let endpoint = try #require(URL(
+      string: "https://zerobugs-api-production.up.railway.app/api/reports"
+    ))
+    ZeroBugsReporter.configure(sdkToken: "zb_pk_test")
 
     let request = try ZeroBugsReporter.makeRequest(
       body: Data("body".utf8),
@@ -100,7 +102,7 @@ struct ZeroBugsTests {
     let responseBody = Data(
       "{\"error\":\"Tenant suspended\",\"code\":\"tenant_suspended\"}".utf8
     )
-    ZeroBugsReporter.configure(apiURL: endpoint, projectKey: "zb_pk_test")
+    ZeroBugsReporter.configure(sdkToken: "zb_pk_test")
 
     await #expect {
       try await ZeroBugsReporter.performNetworkRequest(

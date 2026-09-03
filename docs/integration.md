@@ -2,7 +2,7 @@
 
 ## Present the report flow
 
-After `ZeroBugsReporter.configure(apiURL:projectKey:)` runs, a device shake
+After `ZeroBugsReporter.configure(sdkToken:)` runs, a device shake
 automatically opens the report-type selector unless the user disabled shake
 reporting from that selector.
 
@@ -200,11 +200,10 @@ and provide an appropriate user-facing explanation before submission.
 The report form remains open when submission fails and displays the server or
 transport error. Common server responses include:
 
-- `401`: missing or invalid project key
-- `403`: revoked key, suspended tenant, or rejected submission
+- `403`: missing, invalid, or revoked SDK token; suspended tenant; or rejected submission
 - `413`: request or file exceeds configured limits
 - `415`: unsupported attachment or screenshot type
 - `429`: project or IP rate limit exceeded
 
-The SDK project key selects exactly one server-side project. Never add caller-
+The SDK token selects exactly one server-side project. Never add caller-
 selected organization or project IDs to the report payload.

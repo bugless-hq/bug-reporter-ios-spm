@@ -5,7 +5,7 @@
 - iOS 15 or newer
 - Xcode 16.3 or newer
 - Swift 6.1 or newer
-- An iOS project and project key created in 0bugs
+- An iOS project and SDK token created in 0bugs
 
 ## Add the package with Xcode
 
@@ -17,7 +17,7 @@
    https://github.com/0bugs-hq/bug-reporter-ios-spm
    ```
 
-4. Choose **Exact Version** and enter `0.0.1`.
+4. Choose **Exact Version** and enter `0.1.0`.
 5. Select the `ZeroBugs` product and add it to the application target that owns
    the app lifecycle.
 6. Confirm `import ZeroBugs` builds in that target.
@@ -44,7 +44,7 @@ let package = Package(
   dependencies: [
     .package(
       url: "https://github.com/0bugs-hq/bug-reporter-ios-spm.git",
-      exact: "0.0.1"
+      exact: "0.1.0"
     )
   ],
   targets: [
@@ -67,31 +67,26 @@ accept compatible patch releases may use an up-to-next-major rule:
 ```swift
 .package(
   url: "https://github.com/0bugs-hq/bug-reporter-ios-spm.git",
-  from: "0.0.1"
+  from: "0.1.0"
 )
 ```
 
-The Oli pilot uses the exact `0.0.1` version so its acceptance evidence maps to
+The Oli pilot uses the exact `0.1.0` version so its acceptance evidence maps to
 one SDK commit.
 
 ## Configure the SDK
 
 Configure 0bugs once per process before a report can be opened or submitted.
-The URL must include `/api/reports`:
 
 ```swift
 import ZeroBugs
 
-let endpoint = URL(string: "https://api.example.com/api/reports")!
-ZeroBugsReporter.configure(
-  apiURL: endpoint,
-  projectKey: "<ios-project-key>"
-)
+ZeroBugsReporter.configure(sdkToken: "<sdk-token>")
 ```
 
-Use a dedicated project key for each app and environment. The key identifies
-the server-side project; do not send an organization ID, dashboard cookie, or
-user JWT from the SDK.
+The SDK manages the hosted ingestion URL. Use a dedicated SDK token for each
+app and environment. The token identifies the server-side project; do not send
+an organization ID, dashboard cookie, or user JWT from the SDK.
 
 ### Build-configuration example
 
@@ -99,58 +94,25 @@ Keep environment values outside Swift source. Add these custom keys to the
 appropriate target Info.plist or generated build settings:
 
 ```xml
-<key>ZeroBugsAPIURL</key>
-<string>https://api.example.com/api/reports</string>
-<key>ZeroBugsProjectKey</key>
-<string>$(ZEROBUGS_PROJECT_KEY)</string>
+<key>ZeroBugsSDKToken</key>
+<string>$(ZEROBUGS_SDK_TOKEN)</string>
 ```
 
 Then read them during launch:
 
 ```swift
 if
-  let urlString = Bundle.main.object(
-    forInfoDictionaryKey: "ZeroBugsAPIURL"
+  let sdkToken = Bundle.main.object(
+    forInfoDictionaryKey: "ZeroBugsSDKToken"
   ) as? String,
-  let url = URL(string: urlString),
-  let key = Bundle.main.object(
-    forInfoDictionaryKey: "ZeroBugsProjectKey"
-  ) as? String,
-  !key.isEmpty
+  !sdkToken.isEmpty
 {
-  ZeroBugsReporter.configure(apiURL: url, projectKey: key)
+  ZeroBugsReporter.configure(sdkToken: sdkToken)
 }
 ```
 
-Fail closed when either value is absent. Never fall back from a production
-build to a local or staging tenant.
-
-## Simulator setup
-
-When the 0bugs API is running on the same Mac as the iOS Simulator, use:
-
-```text
-http://127.0.0.1:3000/api/reports
-```
-
-Keep cleartext HTTP exceptions limited to Debug builds. A hosted staging or
-production endpoint should use HTTPS.
-
-## Physical-device setup
-
-On a physical device, `127.0.0.1` is the phone itself. To reach a server on the
-development Mac:
-
-1. Put the Mac and device on the same network.
-2. Make the API listen on a reachable interface, not loopback only.
-3. Use the Mac's LAN address, for example
-   `http://192.168.1.20:3000/api/reports`.
-4. Add a clear, user-facing `NSLocalNetworkUsageDescription` to the Debug app.
-5. Configure any required Debug-only App Transport Security exception.
-6. Confirm macOS firewall rules allow the API process.
-
-Do not commit a developer's LAN address. Prefer an Xcode launch environment
-variable or a local `.xcconfig` excluded from source control.
+Fail closed when the SDK token is absent. Never fall back from a production
+build to a staging project's token.
 
 ## Verify the integration
 

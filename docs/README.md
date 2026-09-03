@@ -3,8 +3,8 @@
 ## Integrator documentation
 
 - [Installation and environment setup](installation.md): Xcode and
-  `Package.swift` installation, private-repository access, project
-  configuration, and local-device setup.
+  `Package.swift` installation, private-repository access, SDK-token
+  configuration, and integration verification.
 - [Integration and privacy](integration.md): reporting entry points, user
   context, logs, attachments, network capture, data lifecycle, and public API
   examples.

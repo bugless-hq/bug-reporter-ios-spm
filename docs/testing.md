@@ -23,9 +23,9 @@ test count, and failures or warnings that affect consumers.
 Tests for a release must cover:
 
 - Multipart field names and report-type wire values
-- Project-key request header and configurable endpoint
+- SDK-token request header and SDK-managed hosted endpoint
 - Screenshot filename, MIME type, and binary multipart inclusion
-- Header, URL query, and body redaction, including the 0bugs project key
+- Header, URL query, and body redaction, including the 0bugs SDK token
 - HTTP failure status/body handling and transport-error normalization
 - Failed submission remaining open and surfacing an error
 - Shake filtering and manual report presentation seams
@@ -41,9 +41,9 @@ handoff.
 
 ## Contract changes
 
-If a test requires changing an endpoint, header, multipart field, error code,
-tenant rule, file limit, or response shape, stop and coordinate the shared
-contract first. Read:
+If a test requires changing the embedded endpoint, header, multipart field,
+error code, tenant rule, file limit, or response shape, stop and coordinate the
+shared contract first. Read:
 
 - `../../../contracts/sdk-ingestion.md`
 - `../../../contracts/errors.md`

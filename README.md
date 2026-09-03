@@ -5,7 +5,7 @@ The official Swift Package for collecting in-app bug reports and feedback with
 
 The SDK presents a native feedback flow, captures the current screen, includes
 app and device metadata, and sends the report to the 0bugs project identified
-by your project key. Reports can be opened by shaking the device or from your
+by your SDK token. Reports can be opened by shaking the device or from your
 own UI.
 
 ## Features
@@ -37,7 +37,7 @@ own UI.
    https://github.com/0bugs-hq/bug-reporter-ios-spm
    ```
 
-4. Select **Exact Version** and enter `0.0.1`.
+4. Select **Exact Version** and enter `0.1.0`.
 5. Add the `ZeroBugs` product to your application target.
 
 ### Package.swift
@@ -46,7 +46,7 @@ own UI.
 dependencies: [
   .package(
     url: "https://github.com/0bugs-hq/bug-reporter-ios-spm.git",
-    exact: "0.0.1"
+    exact: "0.1.0"
   )
 ],
 targets: [
@@ -64,12 +64,12 @@ targets: [
 
 The pilot repository is private. See the
 [installation guide](docs/installation.md) for repository authentication,
-environment configuration, and local development.
+SDK-token configuration, and integration verification.
 
 ## Quick start
 
-Get the iOS project key and ingestion URL from your 0bugs project settings,
-then configure the SDK once during application launch:
+Get the SDK token from your 0bugs project settings, then configure the SDK once
+during application launch:
 
 ```swift
 import SwiftUI
@@ -78,12 +78,7 @@ import ZeroBugs
 @main
 struct ExampleApp: App {
   init() {
-    if let endpoint = URL(string: "https://api.example.com/api/reports") {
-      ZeroBugsReporter.configure(
-        apiURL: endpoint,
-        projectKey: "<ios-project-key>"
-      )
-    }
+    ZeroBugsReporter.configure(sdkToken: "<sdk-token>")
   }
 
   var body: some Scene {
@@ -94,9 +89,9 @@ struct ExampleApp: App {
 }
 ```
 
-The endpoint must be the full report-ingestion URL ending in `/api/reports`.
-The project key is sent as `X-ZeroBugs-Project-Key`; do not use an admin JWT or
-an organization identifier in the SDK.
+The hosted ingestion URL is managed by the SDK. The SDK token is sent as
+`X-ZeroBugs-Project-Key`; do not use an admin JWT or an organization identifier
+in the SDK.
 
 Shake the device to open the feedback flow. To expose reporting from a button
 or settings screen as well:
@@ -183,21 +178,6 @@ captured fields as potentially sensitive. Exclude sensitive domains and paths,
 review what your app sends, and obtain any consent required by your privacy
 policy. See the [integration and privacy guide](docs/integration.md#network-capture).
 
-## Local development
-
-The iOS Simulator can reach an API running on the same Mac through loopback:
-
-```swift
-ZeroBugsReporter.configure(
-  apiURL: URL(string: "http://127.0.0.1:3000/api/reports")!,
-  projectKey: "<local-project-key>"
-)
-```
-
-A physical device cannot use the Mac's `127.0.0.1`. Use the Mac's reachable LAN
-address or an HTTPS development endpoint and configure the required local
-network and App Transport Security permissions only for development builds.
-
 ## Documentation
 
 - [Installation and environment setup](docs/installation.md)
@@ -206,7 +186,7 @@ network and App Transport Security permissions only for development builds.
 
 ## SDK behavior and security
 
-- Reports are scoped by the server-resolved project key.
+- Reports are scoped by the server-resolved SDK token.
 - The SDK does not send dashboard sessions or user JWTs.
 - Screenshots and attachments may contain personal data; disclose and minimize
   collection appropriately.
