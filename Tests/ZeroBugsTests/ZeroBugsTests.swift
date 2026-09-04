@@ -144,6 +144,56 @@ struct ZeroBugsTests {
     #expect(!value.isEmpty)
   }
 
+  @Test(
+    "Close accessibility label is available in every supported language",
+    arguments: ["en", "es", "ca", "uk"]
+  )
+  func localizedCloseLabelIsAvailable(language: String) {
+    let value = String(
+      localized: "common.close",
+      bundle: .module,
+      locale: Locale(identifier: language)
+    )
+
+    #expect(value != "common.close")
+    #expect(!value.isEmpty)
+  }
+
+  @Test @MainActor func reportSheetHostFillsControllerAndRenders() throws {
+    let sheet = BugReportBottomSheet(prefillImage: nil) { _, completion in
+      completion(.success(()))
+    }
+    let controller = SheetViewController(
+      prefillImage: nil,
+      onSubmit: { _, _ in },
+      view: sheet
+    )
+
+    controller.loadViewIfNeeded()
+    controller.view.frame = CGRect(
+      x: 0,
+      y: 0,
+      width: 390,
+      height: ReportSheetLayout.initialHeight
+    )
+    controller.view.layoutIfNeeded()
+
+    let hostedController = try #require(controller.children.first)
+    let hostedView = try #require(hostedController.view)
+
+    #expect(!controller.view.hasAmbiguousLayout)
+    #expect(abs(hostedView.frame.minX) < 0.5)
+    #expect(abs(hostedView.frame.minY) < 0.5)
+    #expect(abs(hostedView.frame.width - controller.view.bounds.width) < 0.5)
+    #expect(abs(hostedView.frame.height - controller.view.bounds.height) < 0.5)
+
+    let renderer = UIGraphicsImageRenderer(bounds: controller.view.bounds)
+    let renderedImage = renderer.image { context in
+      controller.view.layer.render(in: context.cgContext)
+    }
+    #expect(renderedImage.pngData()?.isEmpty == false)
+  }
+
   @Test func reportTypesMapToBackendValues() {
     #expect(ReportType.bug.rawValue == "bug")
     #expect(ReportType.suggestion.rawValue == "suggestion")

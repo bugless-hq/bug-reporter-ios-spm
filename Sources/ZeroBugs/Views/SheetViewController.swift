@@ -12,7 +12,6 @@ class SheetViewController: UIViewController {
   // MARK: Private Properties
 
   private let hostingController: UIHostingController<BugReportBottomSheet>
-  private let application: UIApplication
 
   // MARK: Public Methods
 
@@ -25,9 +24,7 @@ class SheetViewController: UIViewController {
       @escaping (Result<Void, BugReporterError>) -> Void
     ) -> Void,
     view: BugReportBottomSheet? = nil,
-    application: UIApplication = UIApplication.shared,
   ) {
-    self.application = application
     hostingController = UIHostingController(
       rootView: view
         ?? .init(
@@ -53,29 +50,6 @@ class SheetViewController: UIViewController {
             sheetController.selectedDetentIdentifier = customIdentifier
           }
         }
-        UIView.animate(withDuration: 0.2) {
-          DispatchQueue.main.async {
-            guard
-              let window = application.keyWindow,
-              let hostingView = self.hostingController.view
-            else {
-              return
-            }
-            hostingView.translatesAutoresizingMaskIntoConstraints = false
-            if useFullHeight {
-              let fullHeight =
-                window.bounds.height - window.safeAreaInsets.bottom - window.safeAreaInsets.top
-              NSLayoutConstraint.activate([
-                hostingView.heightAnchor.constraint(equalToConstant: fullHeight)
-              ])
-            } else {
-              let adjustedHeight = height + window.safeAreaInsets.bottom * 2
-              NSLayoutConstraint.activate([
-                hostingView.heightAnchor.constraint(equalToConstant: adjustedHeight)
-              ])
-            }
-          }
-        }
       }
     }
   }
@@ -93,6 +67,8 @@ class SheetViewController: UIViewController {
     hostingController.view.backgroundColor = .clear
     isModalInPresentation = false
     sheetPresentationController?.prefersGrabberVisible = true
+    sheetPresentationController?.preferredCornerRadius = 28
+    sheetPresentationController?.prefersScrollingExpandsWhenScrolledToEdge = false
 
     guard let hostedView = hostingController.view else { return }
     hostedView.translatesAutoresizingMaskIntoConstraints = false
@@ -101,7 +77,7 @@ class SheetViewController: UIViewController {
       hostedView.topAnchor.constraint(equalTo: view.topAnchor),
       hostedView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
       hostedView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-      hostedView.heightAnchor.constraint(equalToConstant: ReportSheetLayout.initialHeight),
+      hostedView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
     ])
 
     hostingController.didMove(toParent: self)
@@ -113,16 +89,11 @@ private let customIdentifier: UISheetPresentationController.Detent.Identifier = 
 extension UISheetPresentationController.Detent {
   fileprivate static func custom(height: CGFloat) -> UISheetPresentationController.Detent {
     if #available(iOS 16.0, *) {
-      return .custom(identifier: customIdentifier) { _ in
-        height
+      return .custom(identifier: customIdentifier) { context in
+        min(height, context.maximumDetentValue)
       }
     } else {
       return .medium()
     }
   }
-}
-
-struct SizePreferenceKey: PreferenceKey {
-  static let defaultValue: CGSize = .zero
-  static func reduce(value: inout CGSize, nextValue: () -> CGSize) { value = nextValue() }
 }

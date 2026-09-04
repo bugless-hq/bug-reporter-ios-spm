@@ -33,6 +33,12 @@ ZeroBugsReporter.set(submissionCallback: {
 The SDK prevents a second report sheet from being presented over an existing
 0bugs sheet.
 
+The report sheet inherits the host app's light or dark appearance. Its report
+type selector and form use scrollable content so controls remain reachable on
+compact screens and with larger Dynamic Type sizes. The form header stays in
+place while its fields and attachments scroll, and focusing a field brings it
+into view above the keyboard.
+
 ## User context
 
 ```swift

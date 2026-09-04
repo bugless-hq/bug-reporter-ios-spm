@@ -5,13 +5,17 @@ struct ReportTypeSelectionView: View {
   @AppStorage("isShakeToReportDisabled") private var isShakeToReportDisabled = false
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 28) {
-      headerView
-      optionsView
-      shakeToggleView
+    ScrollView(.vertical, showsIndicators: false) {
+      VStack(alignment: .leading, spacing: 24) {
+        headerView
+        optionsView
+        shakeToggleView
+      }
+      .padding(.top, 28)
+      .padding(.horizontal, 20)
+      .padding(.bottom, 24)
     }
-    .padding(.top, 36)
-    .padding(.horizontal, 20)
+    .background(Color.bgDefault)
   }
 
   private var headerView: some View {
@@ -22,14 +26,13 @@ struct ReportTypeSelectionView: View {
         ZeroBugsStrings.hostAppName
       )
     )
-    .font(.title3)
-    .fontWeight(.semibold)
-    .foregroundStyle(.primary)
-    .multilineTextAlignment(.center)
+    .font(.title2.weight(.semibold))
+    .foregroundStyle(Color.fgDefault)
+    .multilineTextAlignment(.leading)
   }
 
   private var optionsView: some View {
-    VStack {
+    VStack(spacing: 10) {
       ForEach(ReportType.allCases, id: \.self) { reportType in
         ReportTypeOptionView(
           reportType: reportType,
@@ -46,8 +49,8 @@ struct ReportTypeSelectionView: View {
   private var shakeToggleView: some View {
     VStack(spacing: 0) {
       Divider()
-        .foregroundStyle(Color.borderMuted)
-      HStack {
+        .overlay(Color.borderMuted.opacity(0.4))
+      HStack(spacing: 16) {
         VStack(alignment: .leading, spacing: 2) {
           Text(ZeroBugsStrings.value("selection.shake.title"))
             .fixedSize(horizontal: false, vertical: true)
@@ -69,7 +72,9 @@ struct ReportTypeSelectionView: View {
           )
         )
           .labelsHidden()
+          .tint(Color.fgAccent)
       }
+      .padding(.top, 16)
     }
   }
 }
@@ -81,23 +86,40 @@ struct ReportTypeOptionView: View {
 
   var body: some View {
     Button(action: onTap) {
-      HStack {
+      HStack(spacing: 14) {
+        Image(systemName: reportType.iconName)
+          .font(.body.weight(.semibold))
+          .frame(width: 36, height: 36)
+          .foregroundStyle(reportType.color)
+          .background(reportType.color.opacity(0.14), in: Circle())
         Text(reportType.displayName)
           .font(.body)
           .fontWeight(.semibold)
-          .foregroundStyle(Color.fgMuted)
+          .foregroundStyle(Color.fgDefault)
         Spacer()
-        // Icon
-        Image(systemName: reportType.iconName)
-          .font(.body)
-          .frame(width: 28, height: 28)
-          .foregroundStyle(reportType.color)
+        Image(systemName: "chevron.right")
+          .font(.footnote.weight(.semibold))
+          .foregroundStyle(Color.fgSubtle)
       }
-      .padding(.vertical, 16)
-      .padding(.horizontal, 24)
+      .padding(.vertical, 12)
+      .padding(.horizontal, 14)
+      .frame(minHeight: 60)
       .contentShape(Rectangle())
     }
-    .background(Color.bgAccentEmphasis, in: Capsule())
+    .buttonStyle(.plain)
+    .background(
+      Color.bgSubtle,
+      in: RoundedRectangle(cornerRadius: 16, style: .continuous)
+    )
+    .overlay {
+      RoundedRectangle(cornerRadius: 16, style: .continuous)
+        .stroke(
+          isSelected ? reportType.color : Color.borderMuted.opacity(0.35),
+          lineWidth: isSelected ? 1.5 : 1
+        )
+    }
+    .accessibilityElement(children: .ignore)
+    .accessibilityLabel(reportType.displayName)
   }
 }
 
