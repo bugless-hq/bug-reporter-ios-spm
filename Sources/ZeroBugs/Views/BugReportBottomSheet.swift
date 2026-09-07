@@ -44,6 +44,7 @@ struct BugReportBottomSheet: View {
   @FocusState private var focusedField: Field?
 
   @State private var useFullScreen = false
+  @State private var height: CGFloat = ReportSheetLayout.initialHeight
   var heightUpdateCallback: (CGFloat, Bool) -> Void = { _, _ in }
 
   private let maxDescriptionLength = 2500
@@ -83,6 +84,19 @@ struct BugReportBottomSheet: View {
 
   var body: some View {
     contentView
+      .onPreferenceChange(ReportSheetContentHeightPreferenceKey.self) { measuredHeight in
+        guard
+          measuredHeight > 0,
+          abs(measuredHeight - height) > 0.5
+        else {
+          return
+        }
+
+        height = measuredHeight
+        if !useFullScreen {
+          heightUpdateCallback(measuredHeight, false)
+        }
+      }
       .sheet(
         isPresented: $showImagePicker
       ) {
@@ -94,14 +108,14 @@ struct BugReportBottomSheet: View {
             currentStep = .reportForm
           }
           useFullScreen = true
-          heightUpdateCallback(ReportSheetLayout.initialHeight, useFullScreen)
+          heightUpdateCallback(height, useFullScreen)
           DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
             focusedField = email.isEmpty ? .email : .description
           }
         }
       }
       .onAppear {
-        heightUpdateCallback(ReportSheetLayout.initialHeight, useFullScreen)
+        heightUpdateCallback(height, useFullScreen)
         if let prefillImage, selectedImages.isEmpty {
           selectedImages.append(prefillImage)
         }
@@ -372,6 +386,14 @@ struct BugReportBottomSheet: View {
     case .question:
       return ZeroBugsStrings.value("form.description.question_placeholder")
     }
+  }
+}
+
+struct ReportSheetContentHeightPreferenceKey: PreferenceKey {
+  static let defaultValue: CGFloat = 0
+
+  static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
+    value = nextValue()
   }
 }
 

@@ -194,6 +194,22 @@ struct ZeroBugsTests {
     #expect(renderedImage.pngData()?.isEmpty == false)
   }
 
+  @Test func reportSheetContentHeightPreferenceUsesLatestMeasurement() {
+    var height = ReportSheetContentHeightPreferenceKey.defaultValue
+
+    ReportSheetContentHeightPreferenceKey.reduce(value: &height) { 412 }
+    #expect(height == 412)
+
+    ReportSheetContentHeightPreferenceKey.reduce(value: &height) { 468 }
+    #expect(height == 468)
+  }
+
+  @Test func reportTypeSelectionScrollsOnlyWhenContentOverflows() {
+    #expect(!reportTypeSelectionNeedsScrolling(contentHeight: 360, availableHeight: 468))
+    #expect(!reportTypeSelectionNeedsScrolling(contentHeight: 468, availableHeight: 468))
+    #expect(reportTypeSelectionNeedsScrolling(contentHeight: 520, availableHeight: 468))
+  }
+
   @Test func reportTypesMapToBackendValues() {
     #expect(ReportType.bug.rawValue == "bug")
     #expect(ReportType.suggestion.rawValue == "suggestion")

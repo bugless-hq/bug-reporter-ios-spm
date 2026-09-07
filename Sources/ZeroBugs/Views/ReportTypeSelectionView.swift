@@ -3,19 +3,29 @@ import SwiftUI
 struct ReportTypeSelectionView: View {
   @Binding var selectedType: ReportType?
   @AppStorage("isShakeToReportDisabled") private var isShakeToReportDisabled = false
+  @State private var contentHeight: CGFloat = 0
 
   var body: some View {
-    ScrollView(.vertical, showsIndicators: false) {
-      VStack(alignment: .leading, spacing: 24) {
-        headerView
-        optionsView
-        shakeToggleView
-      }
-      .padding(.top, 28)
-      .padding(.horizontal, 20)
-      .padding(.bottom, 24)
+    VStack(alignment: .leading, spacing: 24) {
+      headerView
+      optionsView
+      shakeToggleView
     }
-    .background(Color.bgDefault)
+    .padding(.top, 28)
+    .padding(.horizontal, 20)
+    .padding(.bottom, 24)
+    .background {
+      GeometryReader { geometry in
+        Color.clear.preference(
+          key: ReportSheetContentHeightPreferenceKey.self,
+          value: geometry.size.height
+        )
+      }
+    }
+    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+    .onPreferenceChange(ReportSheetContentHeightPreferenceKey.self) { measuredHeight in
+      contentHeight = measuredHeight
+    }
   }
 
   private var headerView: some View {
@@ -27,7 +37,6 @@ struct ReportTypeSelectionView: View {
       )
     )
     .font(.title2.weight(.semibold))
-    .foregroundStyle(Color.fgDefault)
     .multilineTextAlignment(.leading)
   }
 
@@ -74,7 +83,6 @@ struct ReportTypeSelectionView: View {
           .labelsHidden()
           .tint(Color.fgAccent)
       }
-      .padding(.top, 16)
     }
   }
 }
@@ -87,37 +95,24 @@ struct ReportTypeOptionView: View {
   var body: some View {
     Button(action: onTap) {
       HStack(spacing: 14) {
-        Image(systemName: reportType.iconName)
-          .font(.body.weight(.semibold))
-          .frame(width: 36, height: 36)
-          .foregroundStyle(reportType.color)
-          .background(reportType.color.opacity(0.14), in: Circle())
         Text(reportType.displayName)
           .font(.body)
           .fontWeight(.semibold)
-          .foregroundStyle(Color.fgDefault)
+          .foregroundStyle(Color.fgMuted)
         Spacer()
-        Image(systemName: "chevron.right")
-          .font(.footnote.weight(.semibold))
-          .foregroundStyle(Color.fgSubtle)
+        Image(systemName: reportType.iconName)
+          .font(.body)
+          .frame(width: 28, height: 28)
+          .foregroundStyle(reportType.color)
       }
-      .padding(.vertical, 12)
+      .padding(.vertical, 16)
       .padding(.horizontal, 14)
-      .frame(minHeight: 60)
-      .contentShape(Rectangle())
+      .contentShape(Capsule())
     }
-    .buttonStyle(.plain)
     .background(
       Color.bgSubtle,
-      in: RoundedRectangle(cornerRadius: 16, style: .continuous)
+      in: Capsule()
     )
-    .overlay {
-      RoundedRectangle(cornerRadius: 16, style: .continuous)
-        .stroke(
-          isSelected ? reportType.color : Color.borderMuted.opacity(0.35),
-          lineWidth: isSelected ? 1.5 : 1
-        )
-    }
     .accessibilityElement(children: .ignore)
     .accessibilityLabel(reportType.displayName)
   }
