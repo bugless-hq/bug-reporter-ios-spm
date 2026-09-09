@@ -12,6 +12,9 @@ class SheetViewController: UIViewController {
   // MARK: Private Properties
 
   private let hostingController: UIHostingController<BugReportBottomSheet>
+  private let application: UIApplication
+  private var selectorHeightConstraint: NSLayoutConstraint?
+  private var formBottomConstraint: NSLayoutConstraint?
 
   // MARK: Public Methods
 
@@ -24,13 +27,16 @@ class SheetViewController: UIViewController {
       @escaping (Result<Void, BugReporterError>) -> Void
     ) -> Void,
     view: BugReportBottomSheet? = nil,
+    application: UIApplication = UIApplication.shared,
   ) {
+    self.application = application
     hostingController = UIHostingController(
       rootView: view
         ?? .init(
           prefillDescription: prefillDescription,
           prefillEmail: prefillEmail,
           prefillImage: prefillImage,
+          accentColor: ZeroBugsReporter.accentColor,
           onSubmit: onSubmit
         ))
 
@@ -38,7 +44,17 @@ class SheetViewController: UIViewController {
     hostingController.rootView.heightUpdateCallback = { [weak self] height, useFullHeight in
       guard let self else { return }
       DispatchQueue.main.async {
+        self.loadViewIfNeeded()
         guard let sheetController = self.sheetPresentationController else { return }
+        if useFullHeight {
+          self.selectorHeightConstraint?.isActive = false
+          self.formBottomConstraint?.isActive = true
+        } else if height > 0, height.isFinite {
+          self.formBottomConstraint?.isActive = false
+          let bottomInset = self.application.keyWindow?.safeAreaInsets.bottom ?? 0
+          self.selectorHeightConstraint?.constant = height + bottomInset * 2
+          self.selectorHeightConstraint?.isActive = true
+        }
         sheetController.animateChanges {
           if useFullHeight {
             sheetController.detents = [
@@ -50,6 +66,7 @@ class SheetViewController: UIViewController {
             sheetController.selectedDetentIdentifier = customIdentifier
           }
         }
+        self.view.layoutIfNeeded()
       }
     }
   }
@@ -66,18 +83,18 @@ class SheetViewController: UIViewController {
     view.backgroundColor = .bgDefault
     hostingController.view.backgroundColor = .clear
     isModalInPresentation = false
-    sheetPresentationController?.prefersGrabberVisible = true
-    sheetPresentationController?.preferredCornerRadius = 28
-    sheetPresentationController?.prefersScrollingExpandsWhenScrolledToEdge = false
+    sheetPresentationController?.prefersGrabberVisible = false
 
     guard let hostedView = hostingController.view else { return }
     hostedView.translatesAutoresizingMaskIntoConstraints = false
+    // Reuse these constraints; selector sizing must not survive into the form.
+    selectorHeightConstraint = hostedView.heightAnchor.constraint(equalToConstant: 0)
+    formBottomConstraint = hostedView.bottomAnchor.constraint(equalTo: view.bottomAnchor)
 
     NSLayoutConstraint.activate([
       hostedView.topAnchor.constraint(equalTo: view.topAnchor),
       hostedView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
       hostedView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-      hostedView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
     ])
 
     hostingController.didMove(toParent: self)
@@ -89,11 +106,16 @@ private let customIdentifier: UISheetPresentationController.Detent.Identifier = 
 extension UISheetPresentationController.Detent {
   fileprivate static func custom(height: CGFloat) -> UISheetPresentationController.Detent {
     if #available(iOS 16.0, *) {
-      return .custom(identifier: customIdentifier) { context in
-        min(height, context.maximumDetentValue)
+      return .custom(identifier: customIdentifier) { _ in
+        height
       }
     } else {
       return .medium()
     }
   }
+}
+
+struct SizePreferenceKey: PreferenceKey {
+  static let defaultValue: CGSize = .zero
+  static func reduce(value: inout CGSize, nextValue: () -> CGSize) { value = nextValue() }
 }

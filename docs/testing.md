@@ -39,6 +39,12 @@ pure state reducers. Do not make real network calls in package unit tests.
 Device UI behavior remains a manual acceptance gate and belongs in the release
 handoff.
 
+For report-sheet layout changes, open the content-sized type selector, select a
+report type, and verify the form fills the large sheet before and after showing
+the keyboard. Scroll to the last attachment, dismiss, and reopen. The selector
+height constraint must be inactive while the form's bottom constraint is active;
+repeated measurements must update the same constraint rather than add new ones.
+
 ## Contract changes
 
 If a test requires changing the embedded endpoint, header, multipart field,

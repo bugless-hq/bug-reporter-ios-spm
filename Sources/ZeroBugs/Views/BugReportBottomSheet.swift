@@ -1,10 +1,6 @@
 import PhotosUI
 import SwiftUI
 
-enum ReportSheetLayout {
-  static let initialHeight: CGFloat = 468
-}
-
 enum SubmissionState: Equatable {
   case idle
   case submitting
@@ -41,15 +37,16 @@ struct BugReportBottomSheet: View {
   @State private var showImagePicker = false
   @State private var submissionState: SubmissionState = .idle
   @State private var submissionError: BugReporterError?
+  private let accentColor: Color
   @FocusState private var focusedField: Field?
 
   @State private var useFullScreen = false
-  @State private var height: CGFloat = ReportSheetLayout.initialHeight
+  @State private var height: CGFloat = 0
   var heightUpdateCallback: (CGFloat, Bool) -> Void = { _, _ in }
 
   private let maxDescriptionLength = 2500
 
-  enum Field: Hashable {
+  enum Field {
     case description
     case email
   }
@@ -67,6 +64,7 @@ struct BugReportBottomSheet: View {
     prefillDescription: String? = nil,
     prefillEmail: String? = nil,
     prefillImage: UIImage?,
+    accentColor: Color,
     onSubmit: @escaping (
       BugReportValues,
       @escaping (Result<Void, BugReporterError>) -> Void
@@ -75,6 +73,7 @@ struct BugReportBottomSheet: View {
     self.prefillDescription = prefillDescription
     self.prefillEmail = prefillEmail
     self.prefillImage = prefillImage
+    self.accentColor = accentColor
     self.onSubmit = onSubmit
 
     _description = State(
@@ -84,17 +83,17 @@ struct BugReportBottomSheet: View {
 
   var body: some View {
     contentView
-      .onPreferenceChange(ReportSheetContentHeightPreferenceKey.self) { measuredHeight in
-        guard
-          measuredHeight > 0,
-          abs(measuredHeight - height) > 0.5
-        else {
-          return
+      .tint(accentColor)
+      .overlay(
+        GeometryReader { geo in
+          Color.clear
+            .preference(key: SizePreferenceKey.self, value: geo.size)
         }
-
-        height = measuredHeight
-        if !useFullScreen {
-          heightUpdateCallback(measuredHeight, false)
+      )
+      .onPreferenceChange(SizePreferenceKey.self) { newSize in
+        withAnimation {
+          height = newSize.height
+          heightUpdateCallback(height, useFullScreen)
         }
       }
       .sheet(
@@ -104,19 +103,19 @@ struct BugReportBottomSheet: View {
       }
       .onChange(of: selectedReportType) { _ in
         if selectedReportType != nil {
-          withAnimation(.easeOut(duration: 0.2)) {
+          withAnimation(.spring()) {
             currentStep = .reportForm
-          }
-          useFullScreen = true
-          heightUpdateCallback(height, useFullScreen)
-          DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
-            focusedField = email.isEmpty ? .email : .description
+            useFullScreen = true
+            heightUpdateCallback(height, useFullScreen)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+              focusedField = email.isEmpty ? .email : .description
+            }
           }
         }
       }
       .onAppear {
         heightUpdateCallback(height, useFullScreen)
-        if let prefillImage, selectedImages.isEmpty {
+        if let prefillImage {
           selectedImages.append(prefillImage)
         }
       }
@@ -138,8 +137,12 @@ struct BugReportBottomSheet: View {
   @ViewBuilder
   private var contentView: some View {
     reportFlowView
-      .frame(maxWidth: .infinity, maxHeight: .infinity)
-      .background(Color.bgDefault)
+      .animation(
+        .spring(
+          response: 0.35,
+          dampingFraction: 0.86),
+        value: currentStep
+      )
   }
 
   @ViewBuilder
@@ -152,32 +155,43 @@ struct BugReportBottomSheet: View {
     }
   }
 
+  @ViewBuilder
   private var formView: some View {
-    VStack(spacing: 0) {
-      headerView
-      Divider()
-        .overlay(Color.borderMuted.opacity(0.4))
-      ScrollViewReader { proxy in
-        ScrollView(.vertical, showsIndicators: false) {
-          VStack(spacing: 20) {
-            emailField
-              .id(Field.email)
-            descriptionField
-              .id(Field.description)
-            imageAttachments
-          }
-          .padding(.horizontal, 20)
-          .padding(.top, 20)
-          .padding(.bottom, 32)
+    if #available(iOS 16.0, *) {
+      NavigationStack {
+        formContent
+      }
+    } else {
+      NavigationView {
+        formContent
+      }
+      .navigationViewStyle(.stack)
+    }
+  }
+
+  private var formContent: some View {
+    ScrollView(.vertical, showsIndicators: false) {
+      VStack(spacing: 20) {
+        emailField
+        descriptionField
+        imageAttachments
+      }
+      .frame(maxWidth: .infinity, maxHeight: .infinity)
+      .padding(.horizontal, 20)
+      .padding(.vertical, 20)
+    }
+    .navigationTitle(titleForReportType)
+    .navigationBarTitleDisplayMode(.inline)
+    .toolbar {
+      ToolbarItem(placement: .cancellationAction) {
+        Button(action: { dismiss() }) {
+          Image(systemName: "xmark")
         }
-        .onChange(of: focusedField) { field in
-          guard let field else { return }
-          DispatchQueue.main.async {
-            withAnimation(.easeOut(duration: 0.2)) {
-              proxy.scrollTo(field, anchor: .center)
-            }
-          }
-        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(ZeroBugsStrings.value("common.close"))
+      }
+      ToolbarItem(placement: .confirmationAction) {
+        sendButton
       }
     }
   }
@@ -188,34 +202,20 @@ struct BugReportBottomSheet: View {
     )
   }
 
-  private var headerView: some View {
-    ZStack {
-      HStack {
-        Button(
-          action: { dismiss() },
-          label: {
-            Image(systemName: "xmark")
-              .font(.body.weight(.semibold))
-              .frame(width: 28, height: 28)
-              .foregroundStyle(Color.fgDefault)
-          }
-        )
-        .accessibilityLabel(ZeroBugsStrings.value("common.close"))
-        Spacer()
-        sendButton
-      }
-      .padding(.horizontal, 16)
-      .frame(maxWidth: .infinity)
-      Text(titleForReportType)
-        .foregroundStyle(.primary)
-        .font(.title3.weight(.semibold))
-        .lineLimit(1)
-        .minimumScaleFactor(0.85)
+  @ViewBuilder
+  private var sendButton: some View {
+    if #available(iOS 26.0, *) {
+      sendActionButton
+        .buttonStyle(.glassProminent)
+        .tint(canSubmit ? accentColor.opacity(0.6) : Color.fgMuted)
+        .disabled(!canSubmit)
+    } else {
+      sendActionButton
+        .tint(canSubmit ? accentColor : Color.bgMuted)
     }
-    .frame(height: 60)
   }
 
-  private var sendButton: some View {
+  private var sendActionButton: some View {
     Button(
       action: {
         withAnimation {
@@ -240,27 +240,12 @@ struct BugReportBottomSheet: View {
       label: {
         if submissionState == .submitting {
           ProgressView()
-            .tint(Color.fgOnAccent)
-            .padding(.horizontal, 18)
-            .frame(height: 36)
-            .background(
-              Color.bgAccentEmphasis,
-              in: Capsule()
-            )
         } else {
           Text(ZeroBugsStrings.value("common.send"))
-            .font(.callout)
-            .fontWeight(.semibold)
-            .foregroundStyle(canSubmit ? Color.fgOnAccent : Color.fgSubtle)
-            .padding(.horizontal, 18)
-            .frame(height: 36)
-            .background(
-              canSubmit ? Color.bgAccentEmphasis : Color.bgMuted,
-              in: Capsule()
-            )
         }
       }
     )
+    .foregroundStyle(canSubmit ? Color.bgDefault : Color.fgMuted)
     .disabled(!canSubmit)
   }
 
@@ -271,96 +256,125 @@ struct BugReportBottomSheet: View {
   }
 
   private var emailField: some View {
-    VStack(alignment: .leading, spacing: 8) {
+    VStack(alignment: .leading, spacing: 2) {
       fieldTitle(text: ZeroBugsStrings.value("form.email.title"))
       TextField(ZeroBugsStrings.value("form.email.placeholder"), text: $email)
         .font(.body)
-        .tint(Color.fgAccent)
+        .tint(accentColor)
         .keyboardType(.emailAddress)
         .textContentType(.emailAddress)
         .autocapitalization(.none)
-        .padding(.horizontal, 14)
-        .frame(minHeight: 48)
-        .background(
-          Color.bgSubtle,
-          in: RoundedRectangle(cornerRadius: 12, style: .continuous)
-        )
-        .overlay {
-          RoundedRectangle(cornerRadius: 12, style: .continuous)
-            .stroke(Color.borderMuted.opacity(0.35), lineWidth: 1)
-        }
+        .padding(.bottom, 5)
         .focused($focusedField, equals: .email)
         .onSubmit {
           focusedField = nil
         }
+      Divider()
     }
   }
 
   private var descriptionField: some View {
-    VStack(alignment: .leading, spacing: 8) {
-      fieldTitle(text: ZeroBugsStrings.value("form.description.title"))
+    VStack(alignment: .leading, spacing: 2) {
+      HStack {
+        fieldTitle(text: ZeroBugsStrings.value("form.description.title"))
+      }
 
       ZStack(alignment: .topLeading) {
         if description.isEmpty {
           Text(descriptionPlaceholder)
             .font(.body)
             .foregroundStyle(Color.fgSubtle)
-            .padding(.top, 1)
         }
         CustomTextEditor(
           text: $description,
           minHeight: 120,
-          maxLength: maxDescriptionLength
+          maxLength: maxDescriptionLength,
+          accentColor: UIColor(accentColor)
         )
-        .frame(height: 132)
+        .frame(minHeight: 60)
         .focused($focusedField, equals: .description)
         .onSubmit {
           focusedField = .email
         }
       }
-      .padding(14)
-      .background(
-        Color.bgSubtle,
-        in: RoundedRectangle(cornerRadius: 12, style: .continuous)
-      )
-      .overlay {
-        RoundedRectangle(cornerRadius: 12, style: .continuous)
-          .stroke(Color.borderMuted.opacity(0.35), lineWidth: 1)
-      }
     }
   }
 
   private var imageAttachments: some View {
-    Group {
-      if !selectedImages.isEmpty {
-        imageGrid
-      }
-    }
-    .frame(maxWidth: .infinity, alignment: .leading)
+    imageGrid
+      .frame(maxWidth: .infinity)
   }
 
   private var imageGrid: some View {
-    ScrollView(.horizontal, showsIndicators: false) {
-      HStack(spacing: 12) {
-        ForEach(selectedImages, id: \.self) {
-          imageGridItem(image: $0)
-        }
+    HStack {
+      ForEach(selectedImages, id: \.self) {
+        imageGridItem(image: $0)
       }
+      Spacer()
+      //
+      //      if selectedImages.count < 3 {
+      //        addMoreButton
+      //      }
     }
   }
 
   private func imageGridItem(image: UIImage) -> some View {
-    Image(uiImage: image)
-      .resizable()
-      .aspectRatio(contentMode: .fill)
-      .frame(width: 112, height: 144)
-      .clipped()
-      .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-      .overlay {
-        RoundedRectangle(cornerRadius: 12, style: .continuous)
-          .stroke(Color.borderMuted.opacity(0.35), lineWidth: 1)
+    ZStack(alignment: .topTrailing) {
+      Image(uiImage: image)
+        .resizable()
+        .aspectRatio(contentMode: .fit)
+        .frame(maxHeight: 450)
+        .frame(width: 200)
+        .clipped()
+        .cornerRadius(8)
+    }
+
+//      if index > 0 {
+//        Button(
+//          action: {
+//            withAnimation {
+//              _ = selectedImages.remove(at: index)
+//            }
+//          }
+//        ) {
+//          Image(systemName: "xmark.circle.fill")
+//            .font(.system(size: 20))
+//            .foregroundColor(.white)
+//            .background(Color.black.opacity(0.6))
+//            .clipShape(Circle())
+//        }
+//        .offset(x: -4, y: 4)
+//      }
+  }
+
+  private var addMoreButton: some View {
+    Button(action: { showImagePicker = true }) {
+      VStack(spacing: 8) {
+        Image(systemName: "plus")
+          .imageScale(.small)
       }
-      .accessibilityHidden(true)
+      .frame(width: 75, height: 75)
+      .frame(maxWidth: .infinity)
+      .background(
+        RoundedRectangle(cornerRadius: 8)
+          .fill(Color(.systemGray6))
+      )
+    }
+    .buttonStyle(PlainButtonStyle())
+  }
+
+  private var submittingView: some View {
+    VStack(spacing: 16) {
+      if #available(iOS 14, *) {
+        ProgressView()
+          .scaleEffect(1.2)
+      }
+      Text(ZeroBugsStrings.value("submission.sending"))
+        .font(.body)
+        .foregroundColor(.secondary)
+    }
+    .frame(maxWidth: .infinity)
+    .padding(.vertical, 24)
   }
 
   private var canSubmit: Bool {
@@ -386,14 +400,6 @@ struct BugReportBottomSheet: View {
     case .question:
       return ZeroBugsStrings.value("form.description.question_placeholder")
     }
-  }
-}
-
-struct ReportSheetContentHeightPreferenceKey: PreferenceKey {
-  static let defaultValue: CGFloat = 0
-
-  static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
-    value = nextValue()
   }
 }
 
@@ -476,11 +482,14 @@ struct ImagePicker: UIViewControllerRepresentable {
 // MARK: - Custom Text Editor for iOS 13+
 
 struct CustomTextEditor: UIViewRepresentable {
+  var accentColor: UIColor = .systemBlue
   @Binding var text: String
   let minHeight: CGFloat
   let maxLength: Int?
 
-  init(text: Binding<String>, minHeight: CGFloat, maxLength: Int? = nil) {
+  init(text: Binding<String>, minHeight: CGFloat, maxLength: Int? = nil,
+       accentColor: UIColor = .systemBlue) {
+    self.accentColor = accentColor
     self._text = text
     self.minHeight = minHeight
     self.maxLength = maxLength
@@ -494,7 +503,7 @@ struct CustomTextEditor: UIViewRepresentable {
     textView.backgroundColor = UIColor.clear
     textView.isScrollEnabled = true
     textView.isEditable = true
-    textView.tintColor = UIColor.fgAccent
+    textView.tintColor = accentColor
     textView.textContainerInset = UIEdgeInsets(top: 0, left: 0, bottom: 0, right: 0)
     textView.textContainer.lineFragmentPadding = 0
     textView.autocorrectionType = .yes
@@ -503,6 +512,7 @@ struct CustomTextEditor: UIViewRepresentable {
   }
 
   func updateUIView(_ uiView: UITextView, context: Context) {
+    uiView.tintColor = accentColor
     if uiView.text != text {
       uiView.text = text
     }

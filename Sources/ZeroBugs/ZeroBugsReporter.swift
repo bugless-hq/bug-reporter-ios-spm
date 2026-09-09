@@ -2,6 +2,9 @@ import SwiftUI
 import UIKit
 
 public class ZeroBugsReporter {
+  /// Tint used by subsequently presented report sheets. Set on the main actor.
+  @MainActor public static var accentColor: Color = .blue
+
   private static let reportIngestionURL = URL(
     string: "https://zerobugs-api-production.up.railway.app/api/reports"
   )!

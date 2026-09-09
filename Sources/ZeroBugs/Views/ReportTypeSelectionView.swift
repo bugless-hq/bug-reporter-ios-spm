@@ -3,29 +3,16 @@ import SwiftUI
 struct ReportTypeSelectionView: View {
   @Binding var selectedType: ReportType?
   @AppStorage("isShakeToReportDisabled") private var isShakeToReportDisabled = false
-  @State private var contentHeight: CGFloat = 0
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 24) {
+    VStack(alignment: .leading, spacing: 28) {
       headerView
       optionsView
       shakeToggleView
     }
-    .padding(.top, 28)
+    .padding(.top, 16)
     .padding(.horizontal, 20)
-    .padding(.bottom, 24)
-    .background {
-      GeometryReader { geometry in
-        Color.clear.preference(
-          key: ReportSheetContentHeightPreferenceKey.self,
-          value: geometry.size.height
-        )
-      }
-    }
-    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-    .onPreferenceChange(ReportSheetContentHeightPreferenceKey.self) { measuredHeight in
-      contentHeight = measuredHeight
-    }
+    .padding(.bottom, 32)
   }
 
   private var headerView: some View {
@@ -36,12 +23,14 @@ struct ReportTypeSelectionView: View {
         ZeroBugsStrings.hostAppName
       )
     )
-    .font(.title2.weight(.semibold))
-    .multilineTextAlignment(.leading)
+    .font(.title3)
+    .fontWeight(.semibold)
+    .foregroundStyle(.primary)
+    .multilineTextAlignment(.center)
   }
 
   private var optionsView: some View {
-    VStack(spacing: 10) {
+    VStack {
       ForEach(ReportType.allCases, id: \.self) { reportType in
         ReportTypeOptionView(
           reportType: reportType,
@@ -58,8 +47,8 @@ struct ReportTypeSelectionView: View {
   private var shakeToggleView: some View {
     VStack(spacing: 0) {
       Divider()
-        .overlay(Color.borderMuted.opacity(0.4))
-      HStack(spacing: 16) {
+        .foregroundStyle(Color.borderMuted)
+      HStack {
         VStack(alignment: .leading, spacing: 2) {
           Text(ZeroBugsStrings.value("selection.shake.title"))
             .fixedSize(horizontal: false, vertical: true)
@@ -80,8 +69,7 @@ struct ReportTypeSelectionView: View {
             }
           )
         )
-          .labelsHidden()
-          .tint(Color.fgAccent)
+        .labelsHidden()
       }
     }
   }
@@ -93,28 +81,47 @@ struct ReportTypeOptionView: View {
   let onTap: () -> Void
 
   var body: some View {
-    Button(action: onTap) {
-      HStack(spacing: 14) {
-        Text(reportType.displayName)
-          .font(.body)
-          .fontWeight(.semibold)
-          .foregroundStyle(Color.fgMuted)
-        Spacer()
-        Image(systemName: reportType.iconName)
-          .font(.body)
-          .frame(width: 28, height: 28)
-          .foregroundStyle(reportType.color)
+    if #available(iOS 17.0, *) {
+      Button(action: onTap) {
+        HStack {
+          Text(reportType.displayName)
+            .font(.body)
+            .fontWeight(.semibold)
+            .foregroundStyle(.primary)
+          Spacer()
+          // Icon
+          Image(systemName: reportType.iconName)
+            .font(.body)
+            .frame(width: 28, height: 28)
+            .foregroundStyle(reportType.color)
+        }
+        .padding(.vertical, 16)
+        .padding(.horizontal, 24)
+        .contentShape(Rectangle())
       }
-      .padding(.vertical, 16)
-      .padding(.horizontal, 14)
-      .contentShape(Capsule())
+      .buttonStyle(.plain)
+      .background(.background.secondary, in: Capsule())
+    } else {
+      Button(action: onTap) {
+        HStack {
+          Text(reportType.displayName)
+            .font(.body)
+            .fontWeight(.semibold)
+            .foregroundStyle(.primary)
+          Spacer()
+          // Icon
+          Image(systemName: reportType.iconName)
+            .font(.body)
+            .frame(width: 28, height: 28)
+            .foregroundStyle(reportType.color)
+        }
+        .padding(.vertical, 16)
+        .padding(.horizontal, 24)
+        .contentShape(Rectangle())
+      }
+      .buttonStyle(.plain)
+      .background(Color.bgMuted, in: Capsule())
     }
-    .background(
-      Color.bgSubtle,
-      in: Capsule()
-    )
-    .accessibilityElement(children: .ignore)
-    .accessibilityLabel(reportType.displayName)
   }
 }
 

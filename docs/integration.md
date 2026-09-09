@@ -2,6 +2,18 @@
 
 ## Present the report flow
 
+Set the report UI accent using a SwiftUI `Color` on the main actor before
+presenting a report:
+
+```swift
+ZeroBugsReporter.accentColor = .purple
+// For a UIKit color: ZeroBugsReporter.accentColor = Color(uiColor: brandColor)
+```
+
+The default is blue. Each new report sheet uses the configured color for
+text cursors, enabled navigation actions (including Send), and toggles.
+Changing it takes effect the next time a report sheet opens.
+
 After `ZeroBugsReporter.configure(sdkToken:)` runs, a device shake
 automatically opens the report-type selector unless the user disabled shake
 reporting from that selector.
