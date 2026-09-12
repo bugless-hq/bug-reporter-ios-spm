@@ -35,7 +35,8 @@ Tests for a release must cover:
   change
 
 Prefer Swift Testing, behavior-oriented names, injected request senders, and
-pure state reducers. Do not make real network calls in package unit tests.
+pure state reducers. Do not contact external services in package tests.
+Network transport behavior uses a controllable loopback-only HTTP server.
 Device UI behavior remains a manual acceptance gate and belongs in the release
 handoff.
 
@@ -57,6 +58,30 @@ physical device: configure capture at launch, emit public and private messages,
 submit twice, clear logs, disable/re-enable capture, and verify the console still
 works. OSLogStore availability/retention differs from deterministic unit-test
 fixtures; do not treat missing debug/private entries as guaranteed SDK failures.
+
+## Network transport regressions
+
+`NetworkCaptureTests` uses `LocalHTTPServer` bound to loopback on an ephemeral
+port. It covers all eight header/body flag combinations against stored entries,
+manual entries through the public facade, query/header/structured-body redaction,
+negative/zero/hard limits, real metadata byte counts, and URLSession.shared bypass.
+The stream's final event is sent only after the caller receives the first event;
+cancellation waits for the server to observe connection closure before attempting
+another send. Both checks run with interception and native metadata integration.
+A 2 MB response must arrive intact while retained body diagnostics stay at 32 bytes.
+
+Other transport cases cover concurrent/reconfigured sessions, excluded paths,
+background bypass, redirects, HTTP and transport errors, timeout, cache reuse,
+cookie persistence inside one ephemeral configuration and isolation from another.
+Native delegate tests exercise Basic authentication, redirect veto and cache veto.
+Cache assertions wait for asynchronous URLCache storage rather than assuming it
+finishes at the same instant as body delivery. Fixtures use no external endpoints.
+
+The library's minimum deployment target remains iOS 15. Run these regressions on
+both a current and older installed simulator when changing network interception.
+Simulator evidence does not verify device TLS/client-certificate setups, background
+restoration or every other SDK's interceptor: those integrations must use the native
+metadata path and receive app-specific validation.
 
 ## Contract changes
 

@@ -10,6 +10,9 @@
   examples.
 - [Troubleshooting](troubleshooting.md): package resolution, connectivity,
   project-key errors, missing reports, screenshots, and logs.
+- [Network capture and privacy](network-capture.md): native metrics integration,
+  interceptor limits, streaming/cancellation, capture policy and byte counts.
+- [0.2.1 release candidate](releases/0.2.1.md): fixes, migration and verification.
 
 ## Maintainer documentation
 

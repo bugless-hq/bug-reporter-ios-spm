@@ -1,30 +1,24 @@
 import Foundation
-
-// MARK: - Network Logging Configuration
+import ObjectiveC
 
 public struct NetworkLoggingConfig: Sendable {
-  public var logHeaders: Bool = true
-  public var logRequestBody: Bool = false
-  public var logResponseBody: Bool = false
-  public var maxBodySize: Int = 10000  // bytes
-  public var maxUrlLength: Int = 2000  // characters
-  public var maxHeaderValueLength: Int = 500  // characters per header value
-  public var maxErrorMessageLength: Int = 1000  // characters
-  public var maxHeadersCount: Int = 50  // maximum number of headers to log
-  public var excludedDomains: Set<String> = []
-  public var excludedPaths: Set<String> = []
+  public var logHeaders: Bool
+  public var logRequestBody: Bool
+  public var logResponseBody: Bool
+  public var maxBodySize: Int
+  public var maxUrlLength: Int
+  public var maxHeaderValueLength: Int
+  public var maxErrorMessageLength: Int
+  public var maxHeadersCount: Int
+  public var excludedDomains: Set<String>
+  public var excludedPaths: Set<String>
 
   public init(
-    logHeaders: Bool = true,
-    logRequestBody: Bool = true,
-    logResponseBody: Bool = true,
-    maxBodySize: Int = 10000,
-    maxUrlLength: Int = 2000,
-    maxHeaderValueLength: Int = 500,
-    maxErrorMessageLength: Int = 1000,
-    maxHeadersCount: Int = 50,
-    excludedDomains: Set<String> = .init(),
-    excludedPaths: Set<String> = .init()
+    logHeaders: Bool = true, logRequestBody: Bool = false, logResponseBody: Bool = false,
+    maxBodySize: Int = 10000, maxUrlLength: Int = 2000,
+    maxHeaderValueLength: Int = 500, maxErrorMessageLength: Int = 1000,
+    maxHeadersCount: Int = 50, excludedDomains: Set<String> = [],
+    excludedPaths: Set<String> = []
   ) {
     self.logHeaders = logHeaders
     self.logRequestBody = logRequestBody
@@ -37,464 +31,383 @@ public struct NetworkLoggingConfig: Sendable {
     self.excludedDomains = excludedDomains
     self.excludedPaths = excludedPaths
   }
+
+  // Hard ceilings also apply to mutable public settings.
+  var bodyLimit: Int { min(max(0, maxBodySize), 10000) }
+  func includes(_ url: URL?) -> Bool {
+    guard let url, ["http", "https"].contains(url.scheme?.lowercased() ?? "") else {
+      return false
+    }
+    let host = url.host?.lowercased() ?? ""
+    return host != "zerobugs-api-production.up.railway.app"
+      && !excludedDomains.contains(where: { $0.lowercased() == host })
+      && !excludedPaths.contains(url.path)
+  }
 }
 
-// MARK: - Network Logger Class
-
-class NetworkLogger {
-  private init() {}
-
-  /// Enable network logging for a specific URLSession
-  /// - Parameter config: The URLSession to enable logging for
+enum NetworkLogger {
   static func enableLogging(
     for sessionConfig: URLSessionConfiguration, loggingConfig: NetworkLoggingConfig
   ) {
-    // Add our protocol to the beginning of the protocol classes array
-    var protocolClasses = sessionConfig.protocolClasses ?? []
-
-    // Remove any existing instances first to avoid duplicates
-    protocolClasses.removeAll { $0 == ZeroBugsURLProtocol.self }
-
-    // Insert at the beginning for highest priority
-    ZeroBugsURLProtocol.configure(
-      with: loggingConfig
-    )
-    URLProtocol.registerClass(ZeroBugsURLProtocol.self)
-    protocolClasses.insert(ZeroBugsURLProtocol.self, at: 0)
-
-    sessionConfig.protocolClasses = protocolClasses
+    disableLogging(for: sessionConfig)
+    // Background tasks execute out of process and cannot use custom URLProtocol classes.
+    guard sessionConfig.identifier == nil else { return }
+    let context = NetworkCaptureContext(configuration: sessionConfig, logging: loggingConfig)
+    // A distinct class is the only configuration identity URLProtocol gives us without
+    // adding on-wire headers or swizzling URLSession. Never register with URLProtocol.
+    let name = "ZeroBugsCapture_" + UUID().uuidString.replacingOccurrences(of: "-", with: "")
+    guard let cls = objc_allocateClassPair(ZeroBugsURLProtocol.self, name, 0) else { return }
+    objc_setAssociatedObject(cls, NetworkCaptureContext.key, context, .OBJC_ASSOCIATION_RETAIN)
+    objc_registerClassPair(cls)
+    sessionConfig.protocolClasses = [cls] + (sessionConfig.protocolClasses ?? [])
   }
 
-  /// Disable network logging for a specific URLSession
-  /// - Parameter session: The URLSession to disable logging for
   static func disableLogging(for sessionConfig: URLSessionConfiguration) {
-    // Remove our protocol from the protocol classes array
     sessionConfig.protocolClasses = sessionConfig.protocolClasses?.filter {
-      $0 != ZeroBugsURLProtocol.self
+      !($0 is ZeroBugsURLProtocol.Type)
     }
   }
 }
 
-// MARK: - Network Logger Actor
+// Immutable snapshots, one per configured protocol class. The Objective-C runtime keeps
+// classes for the process lifetime; configure long-lived sessions once, not per request.
+private final class NetworkCaptureContext: @unchecked Sendable {
+  private final class AssociationKey: @unchecked Sendable {}
+  private static let associationKey = AssociationKey()
+  static var key: UnsafeRawPointer { UnsafeRawPointer(Unmanaged.passUnretained(associationKey).toOpaque()) }
+  let configuration: URLSessionConfiguration
+  let logging: NetworkLoggingConfig
+  init(configuration: URLSessionConfiguration, logging: NetworkLoggingConfig) {
+    self.configuration = configuration.copy() as! URLSessionConfiguration
+    self.logging = logging
+  }
+}
 
 @globalActor
 actor NetworkLoggerActor {
   static let shared = NetworkLoggerActor()
 
-  private var pendingRequests: [String: NetworkLogEntry] = [:]
-
   func logNetworkRequest(
-    request: NetworkRequest,
-    response: NetworkResponse
-  ) {
-    let completedEntry = NetworkLogEntry(
-      timestamp: request.timestamp,
-      method: request.method ?? "GET",
-      url: request.url.map(Sanitizer.sanitizeURL),
-      headers: Sanitizer.extractHeaders(
-        from: request.headers
-      ),
-      requestBody: Sanitizer.extractRequestBody(from: request.body),
+    request: NetworkRequest, response: NetworkResponse,
+    configuration: NetworkLoggingConfig = NetworkLoggingConfig()
+  ) async {
+    guard let entry = Self.makeEntry(request: request, response: response, configuration: configuration) else { return }
+    await LogStorageActor.shared.addLogEntry(.init(networkLog: entry))
+  }
+
+  nonisolated static func makeEntry(
+    request: NetworkRequest, response: NetworkResponse, configuration: NetworkLoggingConfig
+  ) -> NetworkLogEntry? {
+    if let url = request.url.flatMap(URL.init(string:)) {
+      if url.scheme != nil && !configuration.includes(url) { return nil }
+      if configuration.excludedPaths.contains(url.path) { return nil }
+    }
+    return NetworkLogEntry(
+      timestamp: request.timestamp, method: request.method ?? "GET",
+      url: request.url.map { Sanitizer.limit(url: $0, toLength: configuration.maxUrlLength) },
+      headers: configuration.logHeaders
+        ? Sanitizer.extractHeaders(from: request.headers, configuration: configuration) : nil,
+      requestBody: configuration.logRequestBody
+        ? Sanitizer.body(request.body, limit: configuration.bodyLimit) : nil,
       responseStatus: response.statusCode,
-      responseHeaders: Sanitizer.extractHeaders(from: response.headers),
-      responseBody: Sanitizer.extractResponseBody(from: response.body),
+      responseHeaders: configuration.logHeaders
+        ? Sanitizer.extractHeaders(from: response.headers, configuration: configuration) : nil,
+      responseBody: configuration.logResponseBody
+        ? Sanitizer.body(response.body, limit: configuration.bodyLimit) : nil,
       duration: response.taskDuration,
-      error: response.error?.localizedDescription,
-      requestSize: Int64(request.body?.count ?? 0),
-      responseSize: Int64(response.body.count)
+      error: Sanitizer.error(response.error, limit: configuration.maxErrorMessageLength),
+      requestSize: request.size, responseSize: response.size
     )
-
-    Task {
-      await LogStorageActor.shared.addLogEntry(.init(networkLog: completedEntry))
-    }
-
-  }
-
-  func logRequest(_ entry: NetworkLogEntry, byId id: String) {
-    // Store the initial request
-    pendingRequests[id] = entry
-
-    // Clean up old pending requests (older than 5 minutes)
-    let fiveMinutesAgo = Date().addingTimeInterval(-300)
-    let cutoffDateString = DateFormatter.iso8601.string(from: fiveMinutesAgo)
-
-    pendingRequests = pendingRequests.filter { _, request in
-      request.timestamp > cutoffDateString
-    }
-  }
-
-  func updateResponse(
-    requestId: String,
-    statusCode: Int,
-    headers: [String: String]?,
-    body: String?,
-    error: String?,
-    duration: TimeInterval?,
-    responseSize: Int64
-  ) {
-    guard let originalRequest = pendingRequests.removeValue(forKey: requestId) else {
-      return
-    }
-
-    let completedEntry = NetworkLogEntry(
-      timestamp: Date(
-        timeIntervalSince1970: DateFormatter.iso8601.date(from: originalRequest.timestamp)?
-          .timeIntervalSince1970 ?? Date().timeIntervalSince1970),
-      method: originalRequest.method,
-      url: originalRequest.url,
-      headers: originalRequest.headers,
-      requestBody: originalRequest.requestBody,
-      responseStatus: statusCode,
-      responseHeaders: headers,
-      responseBody: body,
-      duration: duration,
-      error: error,
-      requestSize: originalRequest.requestSize,
-      responseSize: responseSize
-    )
-
-    Task {
-      await LogStorageActor.shared.addLogEntry(.init(networkLog: completedEntry))
-    }
   }
 }
 
-// MARK: - URL Protocol Interceptor
-
-class ZeroBugsURLProtocol: URLProtocol, @unchecked Sendable {
-  nonisolated(unsafe) private static var config: NetworkLoggingConfig = NetworkLoggingConfig()
-  private var startTime: Date?
-  private var requestId: String?
-
-  static func configure(
-    with config: NetworkLoggingConfig
-  ) {
-    self.config = config
+/// Streams transport data without queuing copies for diagnostics. All lifecycle state and
+/// client calls share a recursive lock, so stopLoading is a callback barrier.
+class ZeroBugsURLProtocol: URLProtocol, URLSessionDataDelegate, @unchecked Sendable {
+  private static let handled = "ZeroBugsHandled"
+  private class var context: NetworkCaptureContext? {
+    objc_getAssociatedObject(self, NetworkCaptureContext.key) as? NetworkCaptureContext
   }
+  private var captureContext: NetworkCaptureContext? {
+    guard let cls = object_getClass(self) else { return nil }
+    return objc_getAssociatedObject(cls, NetworkCaptureContext.key) as? NetworkCaptureContext
+  }
+  private let lock = NSRecursiveLock()
+  private var finished = false
+  private var session: URLSession?
+  private var transfer: URLSessionDataTask?
+  private var started = Date()
+  private var clockStart = ProcessInfo.processInfo.systemUptime
+  private var requestHeaders: [String: String]?
+  private var requestBody: String?
+  private var responseHeaders: [String: String]?
+  private var responseStatus: Int?
+  private var sample = Data()
+  private var received: Int64 = 0
 
   override class func canInit(with request: URLRequest) -> Bool {
-    if let url = request.url?.absoluteString,
-      url.contains("zerobugs")
-    {
-      return false
-    }
-
-    // Check if this request has already been handled to prevent infinite loops
-    if property(forKey: "ZeroBugsHandled", in: request) != nil {
-      return false
-    }
-
-    // Don't intercept localhost/development URLs to avoid interfering with dev tools
-    if let host = request.url?.host,
-      host.contains("localhost") || host.contains("127.0.0.1") || host.contains("0.0.0.0")
-    {
-      return false
-    }
-
-    // Check excluded domains
-    if let host = request.url?.host,
-      config.excludedDomains.contains(host)
-    {
-      return false
-    }
-
-    // Check excluded paths
-    if let path = request.url?.path,
-      config.excludedPaths.contains(path)
-    {
-      return false
-    }
-
-    // Only intercept HTTP/HTTPS requests
-    guard let scheme = request.url?.scheme,
-      scheme.lowercased() == "http" || scheme.lowercased() == "https"
-    else {
-      return false
-    }
-
-    return true
+    property(forKey: handled, in: request) == nil && context?.logging.includes(request.url) == true
   }
-
   override class func canInit(with task: URLSessionTask) -> Bool {
-    guard let request = task.originalRequest else { return true }
+    guard let request = task.currentRequest ?? task.originalRequest else { return false }
     return canInit(with: request)
   }
-
-  override class func canonicalRequest(for request: URLRequest) -> URLRequest {
-    return request
-  }
+  override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
 
   override func startLoading() {
-    guard let url = request.url else {
-      self.client?.urlProtocol(self, didFailWithError: URLError(.badURL))
+    lock.lock()
+    defer { lock.unlock() }
+    guard !finished, transfer == nil else { return }
+    guard let context = captureContext,
+      let outbound = (request as NSURLRequest).mutableCopy() as? NSMutableURLRequest else {
+      finished = true
+      client?.urlProtocol(self, didFailWithError: URLError(.unsupportedURL))
       return
     }
-
-    // Create a proper copy of the request with all properties
-    let mutableRequest = NSMutableURLRequest(url: url)
-    if let httpMethod = request.httpMethod {
-      mutableRequest.httpMethod = httpMethod
+    started = Date()
+    clockStart = ProcessInfo.processInfo.systemUptime
+    let config = context.logging
+    // Never consume httpBodyStream: it belongs to the caller and may be non-replayable.
+    if config.logHeaders {
+      requestHeaders = Sanitizer.extractHeaders(
+        from: request.allHTTPHeaderFields, configuration: config)
     }
-    mutableRequest.allHTTPHeaderFields = request.allHTTPHeaderFields
-    mutableRequest.httpBody = request.httpBody
-    mutableRequest.httpBodyStream = request.httpBodyStream
-    mutableRequest.cachePolicy = request.cachePolicy
-    mutableRequest.timeoutInterval = request.timeoutInterval
-    mutableRequest.mainDocumentURL = request.mainDocumentURL
-    mutableRequest.networkServiceType = request.networkServiceType
-    mutableRequest.allowsCellularAccess = request.allowsCellularAccess
-    mutableRequest.httpShouldHandleCookies = request.httpShouldHandleCookies
-    mutableRequest.httpShouldUsePipelining = request.httpShouldUsePipelining
-    Self.setProperty(true, forKey: "ZeroBugsHandled", in: mutableRequest)
-
-    startTime = Date()
-    let requestId = UUID().uuidString
-    self.requestId = requestId
-
-    // Extract request information safely
-    let method = request.httpMethod ?? "GET"
-
-    // Create network log entry
-    let entry = NetworkLogEntry(
-      method: method,
-      url: Sanitizer.sanitizeURL(url.absoluteString),
-      headers: Sanitizer.extractHeaders(
-        from: request.allHTTPHeaderFields
-      ),
-      requestBody: Sanitizer.extractRequestBody(from: request.httpBody),
-      requestSize: Int64(request.httpBody?.count ?? 0)
-    )
-
-    // Log the request (non-blocking)
-    Task.detached {
-      await NetworkLoggerActor.shared.logRequest(entry, byId: requestId)
+    if config.logRequestBody {
+      requestBody = Sanitizer.body(
+        task?.originalRequest?.httpBody ?? request.httpBody, limit: config.bodyLimit)
     }
-
-    // Capture values needed in the @Sendable closure to avoid capturing self
-    nonisolated(unsafe) let proto = self
-    let capturedClient = self.client
-    let capturedRequestId = self.requestId
-    let capturedStartTime = self.startTime
-
-    // Create session configuration without our protocol to avoid infinite loops
-    let config = URLSessionConfiguration.default
-    config.protocolClasses = config.protocolClasses?.filter { $0 != ZeroBugsURLProtocol.self }
-    let session = URLSession(configuration: config)
-
-    let task = session.dataTask(with: mutableRequest as URLRequest) { data, response, error in
-      let duration = capturedStartTime?.timeIntervalSinceNow.magnitude
-
-      // All URLProtocol client methods must be called on the main thread
-      DispatchQueue.main.async {
-        if let error = error {
-          capturedClient?.urlProtocol(proto, didFailWithError: error)
-
-          // Log the error (non-blocking)
-          if let requestId = capturedRequestId {
-            Task.detached {
-              await NetworkLoggerActor.shared.updateResponse(
-                requestId: requestId,
-                statusCode: 0,
-                headers: nil,
-                body: nil,
-                error: error.localizedDescription,
-                duration: duration,
-                responseSize: 0
-              )
-            }
-          }
-        } else {
-          if let response = response {
-            capturedClient?.urlProtocol(proto, didReceive: response, cacheStoragePolicy: .notAllowed)
-          }
-
-          if let data = data, !data.isEmpty {
-            capturedClient?.urlProtocol(proto, didLoad: data)
-          }
-
-          capturedClient?.urlProtocolDidFinishLoading(proto)
-
-          // Log the response (non-blocking)
-          if let requestId = capturedRequestId {
-            let statusCode = (response as? HTTPURLResponse)?.statusCode ?? 0
-
-            Task.detached {
-              await NetworkLoggerActor.shared.updateResponse(
-                requestId: requestId,
-                statusCode: statusCode,
-                headers: Sanitizer.extractHeaders(
-                  from: (response as? HTTPURLResponse)?.allHeaderFields as? [String: String]
-                ),
-                body: Sanitizer.extractResponseBody(from: data),
-                error: nil,
-                duration: duration,
-                responseSize: Int64(data?.count ?? 0)
-              )
-            }
-          }
-        }
-      }
-    }
-
-    task.resume()
+    Self.setProperty(true, forKey: Self.handled, in: outbound)
+    let queue = OperationQueue()
+    queue.maxConcurrentOperationCount = 1
+    let session = URLSession(configuration: context.configuration, delegate: self, delegateQueue: queue)
+    self.session = session
+    let transfer = session.dataTask(with: outbound as URLRequest)
+    self.transfer = transfer
+    transfer.resume()
   }
 
   override func stopLoading() {
-    // Nothing to do here as we're using URLSession internally
+    lock.lock()
+    defer { lock.unlock() }
+    guard !finished else { return }
+    finish(error: URLError(.cancelled), notifyClient: false)
+  }
+
+  func urlSession(
+    _ session: URLSession, dataTask: URLSessionDataTask, didReceive response: URLResponse,
+    completionHandler: @escaping @Sendable (URLSession.ResponseDisposition) -> Void
+  ) {
+    lock.lock()
+    defer { lock.unlock() }
+    guard !finished else { completionHandler(.cancel); return }
+    capture(response)
+    // The inner session owns HTTP caching using the copied caller configuration.
+    // CFNetwork associates cache disposition with the response object. Never mark
+    // its inner response .notAllowed when forwarding to the outer protocol client.
+    let forwarded: URLResponse
+    if let http = response as? HTTPURLResponse, let url = http.url,
+      let copy = HTTPURLResponse(url: url, statusCode: http.statusCode, httpVersion: nil,
+        headerFields: http.allHeaderFields as? [String: String]) {
+      forwarded = copy
+    } else { forwarded = response }
+    client?.urlProtocol(self, didReceive: forwarded, cacheStoragePolicy: .notAllowed)
+    completionHandler(finished ? .cancel : .allow)
+  }
+
+  func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive data: Data) {
+    lock.lock()
+    defer { lock.unlock() }
+    guard !finished else { return }
+    received += Int64(data.count)
+    if let config = captureContext?.logging, config.logResponseBody {
+      sample.append(data.prefix(max(0, config.bodyLimit - sample.count)))
+    }
+    client?.urlProtocol(self, didLoad: data)
+  }
+
+  func urlSession(
+    _ session: URLSession, task: URLSessionTask,
+    willPerformHTTPRedirection response: HTTPURLResponse, newRequest: URLRequest,
+    completionHandler: @escaping @Sendable (URLRequest?) -> Void
+  ) {
+    lock.lock()
+    defer { lock.unlock() }
+    guard !finished else { completionHandler(nil); return }
+    capture(response)
+    let redirected = (newRequest as NSURLRequest).mutableCopy() as! NSMutableURLRequest
+    Self.removeProperty(forKey: Self.handled, in: redirected)
+    // End this hop before handing redirection to the outer session/delegate.
+    finish(error: nil, notifyClient: false)
+    client?.urlProtocol(self, wasRedirectedTo: redirected as URLRequest, redirectResponse: response)
+    completionHandler(nil)
+  }
+
+  func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
+    lock.lock()
+    defer { lock.unlock() }
+    guard !finished else { return }
+    finish(error: error, notifyClient: true)
+  }
+
+  private func capture(_ response: URLResponse) {
+    responseStatus = (response as? HTTPURLResponse)?.statusCode
+    if let config = captureContext?.logging, config.logHeaders {
+      responseHeaders = Sanitizer.extractHeaders(
+        from: (response as? HTTPURLResponse)?.allHeaderFields as? [String: String],
+        configuration: config)
+    }
+  }
+
+  private func finish(error: Error?, notifyClient: Bool) {
+    finished = true
+    if let config = captureContext?.logging {
+      let entry = NetworkLogEntry(
+        timestamp: started, method: request.httpMethod ?? "GET",
+        url: request.url.map { Sanitizer.limit(url: $0.absoluteString, toLength: config.maxUrlLength) },
+        headers: requestHeaders, requestBody: requestBody, responseStatus: responseStatus,
+        responseHeaders: responseHeaders,
+        responseBody: config.logResponseBody
+          ? Sanitizer.body(sample, limit: config.bodyLimit, complete: received == Int64(sample.count)) : nil,
+        duration: ProcessInfo.processInfo.systemUptime - clockStart,
+        error: Sanitizer.error(error, limit: config.maxErrorMessageLength),
+        requestSize: transfer?.countOfBytesSent ?? 0, responseSize: received)
+      Task { await LogStorageActor.shared.addLogEntry(.init(networkLog: entry)) }
+    }
+    sample = Data()
+    requestBody = nil
+    requestHeaders = nil
+    responseHeaders = nil
+    if error != nil || !notifyClient { transfer?.cancel() }
+    transfer = nil
+    if error == nil && notifyClient { session?.finishTasksAndInvalidate() }
+    else { session?.invalidateAndCancel() }
+    session = nil
+    if notifyClient {
+      if let error { client?.urlProtocol(self, didFailWithError: error) }
+      else { client?.urlProtocolDidFinishLoading(self) }
+    }
   }
 }
 
 struct Sanitizer {
   private static let sensitiveHeaders: Set<String> = [
     "authorization", "proxy-authorization", "x-api-key", "x-auth-token", "cookie",
-    "set-cookie", "x-access-token", "x-refresh-token", "x-zerobugs-project-key",
+    "set-cookie", "x-access-token", "x-refresh-token", "x-zerobugs-project-key"
   ]
-
-  private static let sensitiveFieldNames: Set<String> = [
-    "apikey", "api_key", "access_token", "refresh_token", "token", "key", "project_key",
-    "secret", "client_secret", "password", "pwd", "session", "authorization", "bearer",
-    "basic", "card", "credit", "payment",
+  private static let sensitiveFields: Set<String> = [
+    "apikey", "accesstoken", "refreshtoken", "token", "key", "projectkey", "sdktoken",
+    "secret", "clientsecret", "password", "pwd", "session", "authorization", "bearer",
+    "basic", "card", "credit", "payment"
   ]
-
-  /// Limit string length and add truncation indicator if needed
+  private static func sensitive(_ key: String) -> Bool {
+    let normalized = key.lowercased().filter { $0.isLetter || $0.isNumber }
+    return sensitiveFields.contains(normalized)
+      || normalized.hasSuffix("token") || normalized.hasSuffix("password")
+      || normalized.hasSuffix("secret") || normalized.hasSuffix("apikey")
+  }
   static func limitString(_ string: String, to maxLength: Int) -> String {
-    guard string.count > maxLength else { return string }
-    let truncated = String(string.prefix(maxLength))
-    return truncated + "... [TRUNCATED: \(string.count - maxLength) chars]"
+    String(string.prefix(max(0, maxLength)))
   }
-
-  /// Limit URL length
   static func limit(url: String, toLength: Int) -> String {
-    return limitString(sanitizeURL(url), to: toLength)
+    limitString(sanitizeURL(url), to: min(2000, max(0, toLength)))
   }
-
   static func sanitizeURL(_ url: String) -> String {
-    guard var components = URLComponents(string: url) else {
-      return redactSensitiveData(from: url)
-    }
-
-    if components.user != nil {
-      components.user = "REDACTED"
-    }
-    if components.password != nil {
-      components.password = "REDACTED"
-    }
-    components.queryItems = components.queryItems?.map { item in
-      guard sensitiveFieldNames.contains(item.name.lowercased()) else { return item }
-      return URLQueryItem(name: item.name, value: "[REDACTED]")
-    }
+    guard var components = URLComponents(string: url) else { return "[INVALID URL]" }
+    components.user = nil
+    components.password = nil
+    // Query strings frequently contain signed URLs or customer data under unknown keys.
+    components.query = nil
     components.fragment = nil
-
-    return components.string ?? redactSensitiveData(from: url)
+    return components.string ?? "[INVALID URL]"
   }
-
-  /// Limit error message length
-  static func limit(
-    error: String,
-    messageLength: Int
-  ) -> String {
-    return limitString(error, to: messageLength)
+  static func limit(error: String, messageLength: Int) -> String {
+    limitString(redactSensitiveData(from: error), to: max(0, messageLength))
   }
-
+  static func error(_ error: Error?, limit: Int) -> String? {
+    guard let error else { return nil }
+    // localizedDescription/userInfo can contain a raw URL, credentials or server text.
+    let ns = error as NSError
+    return limitString("Network error (code \(ns.code))", to: min(1000, max(0, limit)))
+  }
   static func extractHeaders(
-    from headers: [String: String]?
+    from headers: [String: String]?, configuration: NetworkLoggingConfig = NetworkLoggingConfig()
   ) -> [String: String]? {
-    guard let headers = headers else { return nil }
-
-    // Limit number of headers and sort for consistency
-    let sortedHeaders = headers.sorted { $0.key < $1.key }
-
-    var sanitized: [String: String] = [:]
-    for (key, value) in sortedHeaders {
-      let isSensitive = Self.sensitiveHeaders.contains(key.lowercased())
-
-      if isSensitive {
-        sanitized[key] = "[REDACTED]"
+    guard configuration.logHeaders, let headers else { return nil }
+    var result: [String: String] = [:]
+    for (key, value) in headers.sorted(by: { $0.key < $1.key })
+      .prefix(min(50, max(0, configuration.maxHeadersCount))) {
+      let safe: String
+      if sensitiveHeaders.contains(key.lowercased()) || sensitive(key) || key.lowercased() == "link" {
+        safe = "[REDACTED]"
+      } else if ["location", "content-location", "referer"].contains(key.lowercased()) {
+        safe = sanitizeURL(value)
       } else {
-        sanitized[key] = value
+        safe = redactSensitiveData(from:
+          limitString(value, to: min(500, max(0, configuration.maxHeaderValueLength))))
       }
+      result[limitString(key, to: 256)] =
+        limitString(safe, to: min(500, max(0, configuration.maxHeaderValueLength)))
     }
-
-    return sanitized.isEmpty ? nil : sanitized
+    return result.isEmpty ? nil : result
   }
+  static func extractRequestBody(from data: Data?) -> String? { body(data, limit: 10000) }
+  static func extractResponseBody(from data: Data?) -> String? { body(data, limit: 10000) }
+  static func sanitizeBody(_ data: Data) -> String? { body(data, limit: 10000) }
 
-  static func extractRequestBody(
-    from requestBody: Data?
-  ) -> String? {
-    guard let requestBody else { return nil }
-
-    return sanitizeBody(requestBody)
-  }
-
-  static func extractResponseBody(from data: Data?) -> String? {
-    guard let data = data else { return nil }
-
-    return sanitizeBody(data)
-  }
-
-  static func sanitizeBody(_ data: Data) -> String? {
-    // Safety check for data size
-    guard data.count > 0 else { return nil }
-
-    // Try to parse as JSON first for better formatting
-    if let json = try? JSONSerialization.jsonObject(with: data) {
-      do {
-        let prettyData = try JSONSerialization.data(
-          withJSONObject: json, options: [.prettyPrinted, .sortedKeys])
-        if let prettyString = String(data: prettyData, encoding: .utf8) {
-          // Apply size limit to pretty-printed JSON as well
-          return redactSensitiveData(from: prettyString)
+  static func body(_ data: Data?, limit: Int, complete: Bool = true) -> String? {
+    let limit = min(10000, max(0, limit))
+    guard limit > 0, let data, !data.isEmpty else { return nil }
+    // Do not parse/format an oversized payload or attempt to redact an incomplete secret.
+    guard complete, data.count <= limit else {
+      return String(decoding: Data("[OMITTED: body exceeds capture limit]".utf8).prefix(limit), as: UTF8.self)
+    }
+    let result: String
+    if let json = try? JSONSerialization.jsonObject(with: data, options: [.fragmentsAllowed]),
+       let encoded = try? JSONSerialization.data(
+         withJSONObject: redactJSON(json), options: [.sortedKeys, .fragmentsAllowed]) {
+      result = String(decoding: encoded, as: UTF8.self)
+    } else if let string = String(data: data, encoding: .utf8) {
+      // Malformed JSON may hide escaped or incomplete credential keys.
+      if ["{", "["].contains(string.trimmingCharacters(in: .whitespacesAndNewlines).first) {
+        return nil
+      }
+      if string.contains("="), !string.contains(where: { $0.isWhitespace }),
+        var form = URLComponents(string: "?" + string), let items = form.queryItems {
+        form.queryItems = items.map {
+          URLQueryItem(name: $0.name,
+            value: sensitive($0.name) ? "[REDACTED]" : $0.value.map(redactSensitiveData))
         }
-      } catch {
-        // Fall through to string representation
-      }
+        result = form.percentEncodedQuery ?? "[OMITTED]"
+      } else { result = redactSensitiveData(from: string) }
+    } else { return nil }
+    var bytes = Data(result.utf8.prefix(limit))
+    while !bytes.isEmpty {
+      if let text = String(data: bytes, encoding: .utf8) { return text }
+      bytes.removeLast()
     }
-
-    // Try UTF-8 string representation
-    if let string = String(data: data, encoding: .utf8) {
-      // Apply size limit and redact sensitive data
-      return redactSensitiveData(from: string)
-    }
-
-    // Try other encodings
-    if let string = String(data: data, encoding: .ascii) {
-      return redactSensitiveData(from: string)
-    }
-
-    // Fall back to binary data indicator
-    return "[BINARY DATA: \(data.count) bytes]"
+    return nil
   }
-
-  static func redactSensitiveData(from string: String) -> String {
-    var redacted = string
-
-    for fieldName in sensitiveFieldNames {
-      let escapedName = NSRegularExpression.escapedPattern(for: fieldName)
-      let jsonRegex = try? NSRegularExpression(
-        pattern: "(\"\(escapedName)\"\\s*:\\s*\")[^\"]*",
-        options: [.caseInsensitive]
-      )
-      let jsonRange = NSRange(redacted.startIndex..<redacted.endIndex, in: redacted)
-      redacted = jsonRegex?.stringByReplacingMatches(
-        in: redacted,
-        options: [],
-        range: jsonRange,
-        withTemplate: "$1[REDACTED]"
-      ) ?? redacted
-
-      let formRegex = try? NSRegularExpression(
-        pattern: "(^|[&;\\s])\(escapedName)=([^&;\\s]*)",
-        options: [.caseInsensitive]
-      )
-      let formRange = NSRange(redacted.startIndex..<redacted.endIndex, in: redacted)
-      redacted = formRegex?.stringByReplacingMatches(
-        in: redacted,
-        options: [],
-        range: formRange,
-        withTemplate: "$1\(fieldName)=[REDACTED]"
-      ) ?? redacted
+  private static func redactJSON(_ value: Any) -> Any {
+    if let dictionary = value as? [String: Any] {
+      return dictionary.mapValues { redactJSON($0) }.merging(
+        dictionary.filter { sensitive($0.key) }.mapValues { _ in "[REDACTED]" as Any },
+        uniquingKeysWith: { _, new in new })
     }
-
-    return redacted
+    if let array = value as? [Any] { return array.map(redactJSON) }
+    if let string = value as? String {
+      if string.hasPrefix("https://") || string.hasPrefix("http://") { return sanitizeURL(string) }
+      return redactSensitiveData(from: string)
+    }
+    return value
+  }
+  static func redactSensitiveData(from string: String) -> String {
+    // Bounded inputs only. Redact form pairs and credential-shaped free text.
+    let pattern = #"(?i)([a-z0-9_%.-]*(?:token|password|secret|api[_-]?key|project[_-]?key|authorization|cookie|session|pwd)[a-z0-9_%.-]*\s*[=:]\s*)([^&;\s]*)"#
+    var result = string.replacingOccurrences(
+      of: pattern, with: "$1[REDACTED]", options: .regularExpression)
+    result = result.replacingOccurrences(
+      of: #"(?i)\b(Bearer|Basic)\s+[^\s,;]+"#,
+      with: "$1 [REDACTED]", options: .regularExpression)
+    return result
   }
 }

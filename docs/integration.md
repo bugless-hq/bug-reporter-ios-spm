@@ -186,73 +186,11 @@ exceeds 15 MB.
 
 ## Network capture
 
-Network capture is optional. It instruments only URLSession objects created
-from a configuration passed to `configureNetworkLogging`:
-
-```swift
-let configuration = URLSessionConfiguration.default
-var logging = NetworkLoggingConfig()
-logging.excludedDomains = [
-  "auth.example.com",
-  "payments.example.com"
-]
-logging.excludedPaths = [
-  "/v1/account/export"
-]
-
-ZeroBugsReporter.configureNetworkLogging(
-  urlSessionConfig: configuration,
-  loggingConfig: logging
-)
-
-let session = URLSession(configuration: configuration)
-```
-
-Configure logging before constructing the URLSession. To stop intercepting new
-requests from that configuration:
-
-```swift
-ZeroBugsReporter.disableNetworkLogging(for: configuration)
-```
-
-The SDK redacts common authentication headers, sensitive URL query items, and
-common credential-shaped body fields before storing captured entries. Other
-fields can still be sensitive. This is best-effort protection, not a data-loss-
-prevention boundary. Exclude sensitive hosts and paths, audit the captured
-payloads for your API, and do not enable network capture where policy or
-regulation prohibits it.
-
-### Manual network entries
-
-Custom network stacks can add a completed request and response pair:
-
-```swift
-let request = NetworkRequest(
-  timestamp: Date(),
-  method: "GET",
-  url: "https://api.example.com/v1/pets",
-  headers: ["Accept": "application/json"],
-  body: nil,
-  size: 0
-)
-
-let responseBody = Data("{\"items\":[]}".utf8)
-let response = NetworkResponse(
-  body: responseBody,
-  taskDuration: 0.24,
-  statusCode: 200,
-  headers: ["Content-Type": "application/json"],
-  size: Int64(responseBody.count)
-)
-
-ZeroBugsReporter.logNetworkRequest(
-  request: request,
-  response: response
-)
-```
-
-Manual request headers and request/response bodies use the same best-effort
-redaction. Treat manually supplied response headers as potentially sensitive.
+See [network capture and privacy](network-capture.md) for the recommended
+metadata-only URLSession delegate, optional foreground interception, manual
+entries, capture flags, byte-count semantics, redaction and explicit limitations.
+The 0.2.1 candidate fixes streaming/cancellation and makes bodies opt-in; these
+fixes are not present in 0.2.0. Keep app-owned metrics logging on that release.
 
 ## Data included in a report
 

@@ -110,17 +110,17 @@ public class ZeroBugsReporter {
 
   // MARK: - Manual Network Logging
 
-  /// Handles network response and logs it automatically, similar to the commented handle method
+  /// Stores a completed network entry. Bodies are opt-in; supplied byte counts are preserved.
   public static func logNetworkRequest(
     request: NetworkRequest,
-    response: NetworkResponse
+    response: NetworkResponse,
+    loggingConfig: NetworkLoggingConfig = NetworkLoggingConfig()
   ) {
-    Task.detached {
-      await NetworkLoggerActor.shared.logNetworkRequest(
-        request: request,
-        response: response
-      )
-    }
+    // Strip disabled payloads and sanitize bounded enabled fields before queueing:
+    // the asynchronous storage operation must not retain the caller's raw bodies.
+    guard let entry = NetworkLoggerActor.makeEntry(
+      request: request, response: response, configuration: loggingConfig) else { return }
+    Task { await LogStorageActor.shared.addLogEntry(.init(networkLog: entry)) }
   }
 
   // MARK: - UI Helper Methods

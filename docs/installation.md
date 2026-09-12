@@ -17,7 +17,7 @@
    https://github.com/0bugs-hq/bug-reporter-ios-spm
    ```
 
-4. Choose **Exact Version** and enter `0.1.0`.
+4. Choose **Exact Version** and enter `0.2.0` (latest published).
 5. Select the `ZeroBugs` product and add it to the application target that owns
    the app lifecycle.
 6. Confirm `import ZeroBugs` builds in that target.
@@ -44,7 +44,7 @@ let package = Package(
   dependencies: [
     .package(
       url: "https://github.com/0bugs-hq/bug-reporter-ios-spm.git",
-      exact: "0.1.0"
+      exact: "0.2.0"
     )
   ],
   targets: [
@@ -62,17 +62,25 @@ let package = Package(
 ```
 
 Do not ship an app against a moving branch. Applications that intentionally
-accept compatible patch releases may use an up-to-next-major rule:
+accept compatible patch releases may use an up-to-next-minor rule:
 
 ```swift
 .package(
   url: "https://github.com/0bugs-hq/bug-reporter-ios-spm.git",
-  from: "0.1.0"
+  .upToNextMinor(from: "0.2.0")
 )
 ```
 
-The Oli pilot uses the exact `0.1.0` version so its acceptance evidence maps to
-one SDK commit.
+Pin pilot acceptance to an exact released version so evidence maps to one SDK
+commit. Network-capture fixes are prepared for **0.2.1 (not yet released)**;
+see the [release checklist](releases/0.2.1.md). Do not reference an unpublished
+tag. For pre-release testing only, select PR #2's exact reviewed commit in
+Xcode or use `.package(url: "...", revision: "<PR commit SHA>")`.
+
+Token-only initialization does not enable network or automatic console capture.
+Before enabling diagnostics, choose the [metadata-only network integration](network-capture.md).
+Keep the app-owned metrics workaround when using 0.2.0; its interceptor buffers
+streams and does not reliably honor capture flags.
 
 ## Configure the SDK
 

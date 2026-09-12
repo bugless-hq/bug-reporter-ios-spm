@@ -68,14 +68,15 @@ public struct NetworkResponse: Sendable {
   public let statusCode: Int
   public let headers: [String: String]
   public let size: Int64
-  public let error: Error? = nil
+  public let error: Error?
 
-  public init(body: Data, taskDuration: TimeInterval, statusCode: Int, headers: [String : String], size: Int64) {
+  public init(body: Data, taskDuration: TimeInterval, statusCode: Int, headers: [String : String], size: Int64, error: Error? = nil) {
     self.body = body
     self.taskDuration = taskDuration
     self.statusCode = statusCode
     self.headers = headers
     self.size = size
+    self.error = error
   }
 }
 
