@@ -45,6 +45,16 @@ the keyboard. Scroll to the last attachment, dismiss, and reopen. The selector
 height constraint must be inactive while the form's bottom constraint is active;
 repeated measurements must update the same constraint rather than add new ones.
 
+## Success sheet
+
+Success tests cover the non-dismissal result, failure behavior, localized copy,
+custom title/subtitle, and one opening haptic per controller. A simulator render
+check hosts the success state in a 390 × 844 window and verifies content height
+is compact. Before release, manually send a report with the keyboard visible,
+verify the animated large-to-compact transition, Close and swipe dismissal,
+long translations, accessibility text sizes, and repeated presentations. Check
+the soft opening haptic on a physical device; Simulator cannot reproduce it.
+
 ## Contract changes
 
 If a test requires changing the embedded endpoint, header, multipart field,

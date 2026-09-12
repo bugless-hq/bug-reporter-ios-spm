@@ -1,6 +1,22 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "submission.success.title" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Report submitted" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Informe enviado" } },
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Informe enviat" } },
+        "uk" : { "stringUnit" : { "state" : "translated", "value" : "Звіт надіслано" } }
+      }
+    },
+    "submission.success.subtitle" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Thanks for helping us improve. You can close this window now." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Gracias por ayudarnos a mejorar. Ya puedes cerrar esta ventana." } },
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Gràcies per ajudar-nos a millorar. Ja pots tancar aquesta finestra." } },
+        "uk" : { "stringUnit" : { "state" : "translated", "value" : "Дякуємо, що допомагаєте нам ставати кращими. Тепер можна закрити це вікно." } }
+      }
+    },
     "common.close" : {
       "localizations" : {
         "ca" : { "stringUnit" : { "state" : "translated", "value" : "Tanca" } },

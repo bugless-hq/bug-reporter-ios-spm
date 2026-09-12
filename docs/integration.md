@@ -14,6 +14,28 @@ The default is blue. Each new report sheet uses the configured color for
 text cursors, enabled navigation actions (including Send), and toggles.
 Changing it takes effect the next time a report sheet opens.
 
+Opening the reporter plays one soft haptic on supported devices. After a report
+is successfully sent, the keyboard closes and the form becomes a compact,
+scrollable confirmation with a large accent-colored checkmark and a Close button.
+The sheet uses a content-height detent on iOS 16+ and a medium detent on iOS 15.
+It stays visible until dismissed. Success callbacks still run immediately after
+submission; they do not wait for Close. A failed submission keeps the form and
+its fields available for retry.
+
+Defaults are “Report submitted” (a heading without a period) and “Thanks for
+helping us improve. You can close this window now.” Both are localized in
+English, Spanish, Catalan, and Ukrainian. To customize them, pass already-localized
+strings from your host app on the main actor before opening the reporter:
+
+```swift
+ZeroBugsReporter.successTitle = String(localized: "feedback.success.title")
+ZeroBugsReporter.successSubtitle = String(localized: "feedback.success.subtitle")
+```
+
+Set either property to nil to restore its SDK default. Copy and accent color
+are captured when each sheet is created. Haptics depend on device support and
+system settings; they cannot be felt in Simulator.
+
 After `ZeroBugsReporter.configure(sdkToken:)` runs, a device shake
 automatically opens the report-type selector unless the user disabled shake
 reporting from that selector.

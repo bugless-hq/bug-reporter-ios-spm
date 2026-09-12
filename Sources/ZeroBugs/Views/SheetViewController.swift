@@ -15,6 +15,8 @@ class SheetViewController: UIViewController {
   private let application: UIApplication
   private var selectorHeightConstraint: NSLayoutConstraint?
   private var formBottomConstraint: NSLayoutConstraint?
+  private var didPlayPresentationHaptic = false
+  private let presentationHaptic: () -> Void
 
   // MARK: Public Methods
 
@@ -28,8 +30,10 @@ class SheetViewController: UIViewController {
     ) -> Void,
     view: BugReportBottomSheet? = nil,
     application: UIApplication = UIApplication.shared,
+    presentationHaptic: @escaping () -> Void = { UIImpactFeedbackGenerator(style: .soft).impactOccurred() }
   ) {
     self.application = application
+    self.presentationHaptic = presentationHaptic
     hostingController = UIHostingController(
       rootView: view
         ?? .init(
@@ -52,7 +56,7 @@ class SheetViewController: UIViewController {
         } else if height > 0, height.isFinite {
           self.formBottomConstraint?.isActive = false
           let bottomInset = self.application.keyWindow?.safeAreaInsets.bottom ?? 0
-          self.selectorHeightConstraint?.constant = height + bottomInset * 2
+          self.selectorHeightConstraint?.constant = min(height + bottomInset, (self.view.window?.bounds.height ?? height) * 0.75)
           self.selectorHeightConstraint?.isActive = true
         }
         sheetController.animateChanges {
@@ -63,7 +67,11 @@ class SheetViewController: UIViewController {
             sheetController.selectedDetentIdentifier = .large
           } else {
             sheetController.detents = [.custom(height: height)]
-            sheetController.selectedDetentIdentifier = customIdentifier
+            if #available(iOS 16.0, *) {
+              sheetController.selectedDetentIdentifier = customIdentifier
+            } else {
+              sheetController.selectedDetentIdentifier = .medium
+            }
           }
         }
         self.view.layoutIfNeeded()
@@ -99,6 +107,13 @@ class SheetViewController: UIViewController {
 
     hostingController.didMove(toParent: self)
   }
+
+  override func viewDidAppear(_ animated: Bool) {
+    super.viewDidAppear(animated)
+    guard !didPlayPresentationHaptic else { return }
+    didPlayPresentationHaptic = true
+    presentationHaptic()
+  }
 }
 
 private let customIdentifier: UISheetPresentationController.Detent.Identifier = .init("custom")
@@ -106,8 +121,8 @@ private let customIdentifier: UISheetPresentationController.Detent.Identifier = 
 extension UISheetPresentationController.Detent {
   fileprivate static func custom(height: CGFloat) -> UISheetPresentationController.Detent {
     if #available(iOS 16.0, *) {
-      return .custom(identifier: customIdentifier) { _ in
-        height
+      return .custom(identifier: customIdentifier) { context in
+        min(height, context.maximumDetentValue * 0.75)
       }
     } else {
       return .medium()

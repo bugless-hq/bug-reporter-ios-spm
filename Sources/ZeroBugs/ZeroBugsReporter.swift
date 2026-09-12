@@ -4,6 +4,9 @@ import UIKit
 public class ZeroBugsReporter {
   /// Tint used by subsequently presented report sheets. Set on the main actor.
   @MainActor public static var accentColor: Color = .blue
+  /// Set already-localized host strings; nil uses the SDK's localized defaults.
+  @MainActor public static var successTitle: String?
+  @MainActor public static var successSubtitle: String?
 
   private static let reportIngestionURL = URL(
     string: "https://zerobugs-api-production.up.railway.app/api/reports"
