@@ -73,7 +73,12 @@ public class ZeroBugsReporter {
   }
 
   // MARK: - Log Management
+  public static func configureLogCapture(_ configuration: LogCaptureConfiguration) {
+    AutomaticLogCapture.shared.configure(configuration)
+  }
+
   public static func clearAllLogs() {
+    AutomaticLogCapture.shared.clear()
     Task {
       await LogStorageActor.shared.clear()
     }
@@ -153,7 +158,8 @@ public class ZeroBugsReporter {
           let report = BugReport(
             description: values.description,
             reportType: values.reportType,
-            logEntries: await LogStorageActor.shared.getLogEntries(),
+            logEntries: await LogStorageActor.shared.getLogEntries()
+              + AutomaticLogCapture.shared.snapshot(),
             screenshots: values.images.compactMap { $0.jpegData(compressionQuality: 0.8) },
             attachments: attachments,
             userId: await MetadataStorageActor.shared.userId,

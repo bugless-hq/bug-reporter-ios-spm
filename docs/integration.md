@@ -103,6 +103,64 @@ ZeroBugsReporter.clearAllLogs()
 Treat log messages as report content. Do not log credentials or customer data
 that should not be uploaded with a report.
 
+## Automatic Apple and console logs
+
+Both automatic sources are disabled by default. Token-only initialization is
+unchanged. Configure capture once during startup, before the events to collect:
+
+```swift
+var capture = LogCaptureConfiguration()
+capture.collectAppleLogs = true
+capture.subsystems = ["com.example.myapp"]
+capture.categories = ["network", "sync"] // Empty means all categories.
+capture.lookback = 300
+capture.maxEntries = 200
+capture.maxBytes = 256 * 1024
+capture.levels = [.info, .warning, .error, .critical]
+capture.filter = { message in
+  message.contains("customer-profile") ? nil : message
+}
+// Independent opt-in for Swift print / writes to stdout and stderr:
+capture.captureStandardOutput = true
+capture.captureStandardError = true
+ZeroBugsReporter.configureLogCapture(capture)
+```
+
+Apple Logger/os_log entries are read from the current process's OSLogStore on
+a utility queue when preparing a report. This uses iOS 15+ APIs. Only entries
+since capture was configured or cleared, within the lookback, are eligible.
+System retention, log levels and privacy redaction affect availability; this
+is not complete console history or previous-launch recovery. Private values
+remain as exposed/redacted by Apple. Collection failures do not block reports.
+Subsystem/category filters apply only to Apple logs. Apple default/notice map
+to info and fault maps to critical; stdout maps to info and stderr to error.
+
+Console capture redirects the process streams through pipes and forwards their
+bytes to the original descriptors. It covers output after enabling capture,
+subject to the producer's stdio buffering. It does not capture every logging
+framework. Avoid combining it with another SDK that redirects those streams.
+Output forwarding may block if the original console consumer stops reading.
+Console lines are capped at 8 KB, retained messages at 4,000 characters, and
+the automatic history at 750 entries/1 MB even if larger limits are requested.
+Lookback is capped at one hour. Each source retains its original timestamps
+where available; console timestamps reflect when bytes are consumed.
+
+The filter executes on the capture queue before retention; return nil to omit
+a message. It must be quick and must not log, call capture configuration, or
+call clearAllLogs. Common credential-shaped text receives best-effort redaction
+after filtering, but arbitrary sensitive prose cannot be detected automatically.
+Review messages and privacy disclosures before enabling either source.
+
+Reconfiguration restores old stream descriptors, discards the previous automatic
+history, and installs only the newly requested readers. Disable both sources by
+passing `LogCaptureConfiguration()`. `clearAllLogs()` also clears automatic
+history and advances the Apple collection cutoff. Existing manually added and
+network logs remain in their original bounded pipeline. Automatic logs use the
+same report `logs` field. Apple snapshots are not appended back to history, so
+retries do not accumulate copies; a retained event can appear in separate reports.
+The SDK cannot reliably identify the same message independently written to both
+Apple Logger and stdout, so enabling both may capture those deliberate duplicates.
+
 ## Attachments
 
 The attachment provider executes asynchronously when the report form opens:

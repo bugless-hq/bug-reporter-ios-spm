@@ -45,6 +45,19 @@ the keyboard. Scroll to the last attachment, dismiss, and reopen. The selector
 height constraint must be inactive while the form's bottom constraint is active;
 repeated measurements must update the same constraint rather than add new ones.
 
+## Automatic log capture checks
+
+`AutomaticLogCaptureTests` covers fragmented UTF-8/newlines, oversized partial
+lines, level/subsystem/category filters, redaction, count/byte limits, ordering,
+disabled/reconfigured collection, and pipe forwarding/restoration using a private
+descriptor. Tests never redirect the test runner's standard streams.
+
+Before release, also exercise an app using Apple `Logger` and `print` on a
+physical device: configure capture at launch, emit public and private messages,
+submit twice, clear logs, disable/re-enable capture, and verify the console still
+works. OSLogStore availability/retention differs from deterministic unit-test
+fixtures; do not treat missing debug/private entries as guaranteed SDK failures.
+
 ## Contract changes
 
 If a test requires changing the embedded endpoint, header, multipart field,
