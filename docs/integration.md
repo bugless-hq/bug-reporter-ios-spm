@@ -23,9 +23,10 @@ submission; they do not wait for Close. A failed submission keeps the form and
 its fields available for retry.
 
 Defaults are “Report submitted” (a heading without a period) and “Thanks for
-helping us improve. You can close this window now.” Both are localized in
-English, Spanish, Catalan, and Ukrainian. To customize them, pass already-localized
-strings from your host app on the main actor before opening the reporter:
+helping us improve. We’ll get back to you if we need more information.” Both are
+localized in English, Spanish, Catalan, and Ukrainian. To customize them, pass
+already-localized strings from your host app on the main actor before opening
+the reporter:
 
 ```swift
 ZeroBugsReporter.successTitle = String(localized: "feedback.success.title")
