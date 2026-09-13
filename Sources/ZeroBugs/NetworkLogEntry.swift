@@ -62,31 +62,48 @@ struct NetworkLogEntry: Codable, Sendable {
   }
 }
 
+/// Completed response metadata supplied for manual network logging.
 public struct NetworkResponse: Sendable {
+  /// Response body available for optional capture.
   public let body: Data
+  /// Total task duration in seconds.
   public let taskDuration: TimeInterval
+  /// HTTP response status code.
   public let statusCode: Int
+  /// Response headers available for optional capture.
   public let headers: [String: String]
+  /// Actual response byte count reported by the transport.
   public let size: Int64
-  public let error: Error? = nil
+  /// Transport error, when the request failed.
+  public let error: Error?
 
-  public init(body: Data, taskDuration: TimeInterval, statusCode: Int, headers: [String : String], size: Int64) {
+  /// Creates completed response metadata for manual logging.
+  public init(body: Data, taskDuration: TimeInterval, statusCode: Int, headers: [String : String], size: Int64, error: Error? = nil) {
     self.body = body
     self.taskDuration = taskDuration
     self.statusCode = statusCode
     self.headers = headers
     self.size = size
+    self.error = error
   }
 }
 
+/// Request metadata supplied for manual network logging.
 public struct NetworkRequest: Sendable {
+  /// Time at which the request started.
   public let timestamp: Date
+  /// HTTP method, when known.
   public let method: String?
+  /// Request URL or sanitized route template, when known.
   public let url: String?
+  /// Request headers available for optional capture.
   public let headers: [String: String]?
+  /// Request body available for optional capture.
   public let body: Data?
+  /// Actual request byte count reported by the transport.
   public let size: Int64
 
+  /// Creates request metadata for manual logging.
   public init(timestamp: Date, method: String?, url: String?, headers: [String : String]?, body: Data?, size: Int64) {
     self.timestamp = timestamp
     self.method = method

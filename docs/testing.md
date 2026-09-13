@@ -18,6 +18,10 @@ xcodebuild \
 Run both commands before a tag. Record the Xcode version, selected simulator,
 test count, and failures or warnings that affect consumers.
 
+Review the exported source surface before release. Every public type, property,
+initializer, enum case, and method must have a concise Swift documentation
+comment that reflects current behavior.
+
 ## Required behavior coverage
 
 Tests for a release must cover:
@@ -35,7 +39,8 @@ Tests for a release must cover:
   change
 
 Prefer Swift Testing, behavior-oriented names, injected request senders, and
-pure state reducers. Do not make real network calls in package unit tests.
+pure state reducers. Do not contact external services in package tests.
+Network transport behavior uses a controllable loopback-only HTTP server.
 Device UI behavior remains a manual acceptance gate and belongs in the release
 handoff.
 
@@ -44,6 +49,45 @@ report type, and verify the form fills the large sheet before and after showing
 the keyboard. Scroll to the last attachment, dismiss, and reopen. The selector
 height constraint must be inactive while the form's bottom constraint is active;
 repeated measurements must update the same constraint rather than add new ones.
+
+## Automatic log capture checks
+
+`AutomaticLogCaptureTests` covers fragmented UTF-8/newlines, oversized partial
+lines, level/subsystem/category filters, default and disabled redaction,
+count/byte limits, ordering,
+disabled/reconfigured collection, and pipe forwarding/restoration using a private
+descriptor. Tests never redirect the test runner's standard streams.
+
+Before release, also exercise an app using Apple `Logger` and `print` on a
+physical device: configure capture at launch, emit public and private messages,
+submit twice, clear logs, disable/re-enable capture, and verify the console still
+works. OSLogStore availability/retention differs from deterministic unit-test
+fixtures; do not treat missing debug/private entries as guaranteed SDK failures.
+
+## Network transport regressions
+
+`NetworkCaptureTests` uses `LocalHTTPServer` bound to loopback on an ephemeral
+port. It covers all eight header/body flag combinations against stored entries,
+manual entries through the public facade, query/header/structured-body redaction,
+explicit unredacted capture, negative/zero/hard limits, real metadata byte counts,
+and URLSession.shared bypass.
+The stream's final event is sent only after the caller receives the first event;
+cancellation waits for the server to observe connection closure before attempting
+another send. Both checks run with interception and native metadata integration.
+A 2 MB response must arrive intact while retained body diagnostics stay at 32 bytes.
+
+Other transport cases cover concurrent/reconfigured sessions, excluded paths,
+background bypass, redirects, HTTP and transport errors, timeout, cache reuse,
+cookie persistence inside one ephemeral configuration and isolation from another.
+Native delegate tests exercise Basic authentication, redirect veto and cache veto.
+Cache assertions wait for asynchronous URLCache storage rather than assuming it
+finishes at the same instant as body delivery. Fixtures use no external endpoints.
+
+The library's minimum deployment target remains iOS 15. Run these regressions on
+both a current and older installed simulator when changing network interception.
+Simulator evidence does not verify device TLS/client-certificate setups, background
+restoration or every other SDK's interceptor: those integrations must use the native
+metadata path and receive app-specific validation.
 
 ## Contract changes
 

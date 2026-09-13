@@ -29,7 +29,7 @@ can clone the private repository; do not use a developer's broad personal token.
 
 ## Add the package in Package.swift
 
-For the private pilot:
+For a `Package.swift` dependency:
 
 ```swift
 // swift-tools-version: 6.1
@@ -71,8 +71,13 @@ accept compatible patch releases may use an up-to-next-minor rule:
 )
 ```
 
-The Oli pilot uses the exact `0.2.1` version so its acceptance evidence maps to
-one SDK commit.
+Pin production applications to a tagged release so builds map to an immutable
+SDK commit. To test a specific revision, use
+`.package(url: "...", revision: "<commit-sha>")`.
+
+Token-only initialization does not enable network or automatic console capture.
+Before enabling diagnostics, choose the
+[metadata-only network integration](network-capture.md).
 
 ## Configure the SDK
 
