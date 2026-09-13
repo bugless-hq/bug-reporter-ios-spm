@@ -310,6 +310,11 @@ struct NetworkCaptureTests {
     #expect(Sanitizer.extractHeaders(from: [
       "Location": "https://user:password@example.test/path?credential=secret"
     ])?["Location"] == "https://example.test/path")
+    let freeText = Sanitizer.redactSensitiveData(
+      from: "Authorization: Basic dXNlcjpwYXNz; password=my secret, safe=visible")
+    #expect(!freeText.contains("dXNlcjpwYXNz"))
+    #expect(!freeText.contains("my secret"))
+    #expect(freeText.contains("safe=visible"))
   }
 
   @Test func redactionCanBeExplicitlyDisabledWithoutDisablingBounds() throws {

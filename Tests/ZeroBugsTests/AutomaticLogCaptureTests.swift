@@ -95,6 +95,14 @@ struct AutomaticLogCaptureTests {
     #expect(unredacted.entries.map(\.message) == credentials)
   }
 
+  @Test func capturedSourcePreservesAppleSubsystemAndCategory() {
+    let source = "apple:com.example.app:network"
+    let entry = UnifiedLogEntry(capturedMessage: .init(
+      date: Date(), level: .info, message: "message", source: source
+    ))
+    #expect(entry.file == source)
+  }
+
   @Test func streamPreservesOutputAndRestoresDescriptor() throws {
     let originalPipe = Pipe()
     let descriptor = dup(originalPipe.fileHandleForWriting.fileDescriptor)

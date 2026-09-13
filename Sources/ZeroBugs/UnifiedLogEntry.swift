@@ -105,6 +105,17 @@ public struct UnifiedLogEntry: Codable, Sendable {
    self.responseSize = responseSize
  }
 
+  init(capturedMessage: CapturedMessage) {
+    self.init(
+      timestamp: DateFormatter.iso8601.string(from: capturedMessage.date),
+      type: .regular,
+      level: capturedMessage.level,
+      message: capturedMessage.message,
+      file: capturedMessage.source,
+      line: 0
+    )
+  }
+
   /// Returns a copy truncated to the SDK entry-size limit.
   public func sizeLimited() -> UnifiedLogEntry {
     guard let size = calculateSize() else {

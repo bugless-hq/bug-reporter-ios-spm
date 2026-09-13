@@ -449,7 +449,7 @@ struct Sanitizer {
   }
   static func redactSensitiveData(from string: String) -> String {
     // Bounded inputs only. Redact form pairs and credential-shaped free text.
-    let pattern = #"(?i)([a-z0-9_%.-]*(?:token|password|secret|api[_-]?key|project[_-]?key|authorization|cookie|session|pwd)[a-z0-9_%.-]*\s*[=:]\s*)([^&;\s]*)"#
+    let pattern = #"(?i)([a-z0-9_%.-]*(?:token|password|secret|api[_-]?key|project[_-]?key|authorization|cookie|session|pwd)[a-z0-9_%.-]*\s*[=:]\s*)([^&;,\r\n]*)"#
     var result = string.replacingOccurrences(
       of: pattern, with: "$1[REDACTED]", options: .regularExpression)
     result = result.replacingOccurrences(

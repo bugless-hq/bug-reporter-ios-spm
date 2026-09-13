@@ -145,8 +145,7 @@ final class AutomaticLogCapture: @unchecked Sendable {
           } catch { /* Diagnostic collection is best effort. Never log recursively. */ }
         }
         continuation.resume(returning: result.entries.sorted { $0.date < $1.date }.map {
-          UnifiedLogEntry(log: LogEntry(timestamp: $0.date, level: $0.level,
-                                       message: $0.message, file: $0.source, line: 0))
+          UnifiedLogEntry(capturedMessage: $0)
         })
       }
     }
