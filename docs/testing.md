@@ -64,7 +64,13 @@ The success action uses a semibold “Understood” label and accent-tinted
 `glassProminent` on iOS 26 (`borderedProminent` on earlier versions). The default
 subtitle is “Thanks for your report. We’ll stay in touch.” Both are translated
 into English, Spanish, Catalan, and Ukrainian.
-=======
+
+Success height reporting uses the measured content geometry's appearance and
+size-change callbacks rather than an ancestor preference listener. Keep the
+positive-height and compact-height assertions: they caught the missing callback
+regression during preparation of 0.3.0. Success tests run serially because the
+custom-copy check changes global reporter configuration.
+
 ## Automatic log capture checks
 
 `AutomaticLogCaptureTests` covers fragmented UTF-8/newlines, oversized partial

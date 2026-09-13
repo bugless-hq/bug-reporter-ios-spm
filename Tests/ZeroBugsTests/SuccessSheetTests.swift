@@ -11,6 +11,7 @@ import Testing
   }
 
 @MainActor
+@Suite(.serialized)
 struct SuccessSheetTests {
   @Test func successContentMeasuresCompact() async {
     var content = BugReportBottomSheet(prefillImage: nil, accentColor: .blue,

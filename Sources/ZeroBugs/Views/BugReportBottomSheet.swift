@@ -191,12 +191,10 @@ struct BugReportBottomSheet: View {
       .padding(.top, 24)
       .padding(.bottom, 24)
       .background(GeometryReader { geometry in
-        Color.clear.preference(key: SuccessHeightPreferenceKey.self, value: geometry.size.height)
+        Color.clear
+          .onAppear { reportSuccessHeight(geometry.size.height) }
+          .onChange(of: geometry.size.height) { reportSuccessHeight($0) }
       })
-    }
-    .onPreferenceChange(SuccessHeightPreferenceKey.self) { height in
-      guard height > 0 else { return }
-      heightUpdateCallback(height, false)
     }
     .onAppear {
       UIAccessibility.post(notification: .screenChanged, argument: successTitle)
@@ -210,6 +208,11 @@ struct BugReportBottomSheet: View {
     } else {
       successActionButton.buttonStyle(.borderedProminent)
     }
+  }
+
+  private func reportSuccessHeight(_ height: CGFloat) {
+    guard height > 0, height.isFinite else { return }
+    heightUpdateCallback(height, false)
   }
 
   private var successActionButton: some View {
@@ -475,11 +478,6 @@ struct BugReportBottomSheet: View {
       return ZeroBugsStrings.value("form.description.question_placeholder")
     }
   }
-}
-
-private struct SuccessHeightPreferenceKey: PreferenceKey {
-  static let defaultValue: CGFloat = 0
-  static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = nextValue() }
 }
 
 // MARK: - Image Picker

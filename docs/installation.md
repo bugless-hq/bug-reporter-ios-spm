@@ -17,7 +17,7 @@
    https://github.com/0bugs-hq/bug-reporter-ios-spm
    ```
 
-4. Choose **Exact Version** and enter `0.2.1`.
+4. Choose **Exact Version** and enter `0.3.0`.
 5. Select the `ZeroBugs` product and add it to the application target that owns
    the app lifecycle.
 6. Confirm `import ZeroBugs` builds in that target.
@@ -44,7 +44,7 @@ let package = Package(
   dependencies: [
     .package(
       url: "https://github.com/0bugs-hq/bug-reporter-ios-spm.git",
-      exact: "0.2.1"
+      exact: "0.3.0"
     )
   ],
   targets: [
@@ -67,7 +67,7 @@ accept compatible patch releases may use an up-to-next-minor rule:
 ```swift
 .package(
   url: "https://github.com/0bugs-hq/bug-reporter-ios-spm.git",
-  .upToNextMinor(from: "0.2.1")
+  .upToNextMinor(from: "0.3.0")
 )
 ```
 
