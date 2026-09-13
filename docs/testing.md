@@ -50,6 +50,27 @@ the keyboard. Scroll to the last attachment, dismiss, and reopen. The selector
 height constraint must be inactive while the form's bottom constraint is active;
 repeated measurements must update the same constraint rather than add new ones.
 
+## Success sheet
+
+Success tests cover the non-dismissal result, failure behavior, localized copy,
+custom title/subtitle, and one opening haptic per controller. A simulator render
+check hosts the success state in a 390 × 844 window and verifies content height
+is compact. Before release, manually send a report with the keyboard visible,
+verify the animated large-to-compact transition, Understood and swipe dismissal,
+long translations, accessibility text sizes, and repeated presentations. Check
+the rigid opening haptic on a physical device; Simulator cannot reproduce it.
+
+The success action uses a semibold “Understood” label and accent-tinted
+`glassProminent` on iOS 26 (`borderedProminent` on earlier versions). The default
+subtitle is “Thanks for your report. We’ll stay in touch.” Both are translated
+into English, Spanish, Catalan, and Ukrainian.
+
+Success height reporting uses the measured content geometry's appearance and
+size-change callbacks rather than an ancestor preference listener. Keep the
+positive-height and compact-height assertions: they caught the missing callback
+regression during preparation of 0.3.0. Success tests run serially because the
+custom-copy check changes global reporter configuration.
+
 ## Automatic log capture checks
 
 `AutomaticLogCaptureTests` covers fragmented UTF-8/newlines, oversized partial

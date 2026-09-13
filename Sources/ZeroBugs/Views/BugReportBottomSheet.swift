@@ -9,6 +9,7 @@ enum SubmissionState: Equatable {
 struct SubmissionPresentation {
   let shouldDismiss: Bool
   let error: BugReporterError?
+  var showsSuccess: Bool { error == nil }
 }
 
 func submissionPresentation(
@@ -16,7 +17,7 @@ func submissionPresentation(
 ) -> SubmissionPresentation {
   switch result {
   case .success:
-    return SubmissionPresentation(shouldDismiss: true, error: nil)
+    return SubmissionPresentation(shouldDismiss: false, error: nil)
   case .failure(let error):
     return SubmissionPresentation(shouldDismiss: false, error: error)
   }
@@ -25,6 +26,7 @@ func submissionPresentation(
 enum ReportFlowStep: Equatable {
   case typeSelection
   case reportForm
+  case success
 }
 
 struct BugReportBottomSheet: View {
@@ -38,6 +40,9 @@ struct BugReportBottomSheet: View {
   @State private var submissionState: SubmissionState = .idle
   @State private var submissionError: BugReporterError?
   private let accentColor: Color
+  let successTitle: String
+  let successSubtitle: String
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @FocusState private var focusedField: Field?
 
   @State private var useFullScreen = false
@@ -65,6 +70,7 @@ struct BugReportBottomSheet: View {
     prefillEmail: String? = nil,
     prefillImage: UIImage?,
     accentColor: Color,
+    initialStep: ReportFlowStep = .typeSelection,
     onSubmit: @escaping (
       BugReportValues,
       @escaping (Result<Void, BugReporterError>) -> Void
@@ -74,7 +80,10 @@ struct BugReportBottomSheet: View {
     self.prefillEmail = prefillEmail
     self.prefillImage = prefillImage
     self.accentColor = accentColor
+    self.successTitle = ZeroBugsReporter.successTitle ?? ZeroBugsStrings.value("submission.success.title")
+    self.successSubtitle = ZeroBugsReporter.successSubtitle ?? ZeroBugsStrings.value("submission.success.subtitle")
     self.onSubmit = onSubmit
+    _currentStep = State(initialValue: initialStep)
 
     _description = State(
       initialValue: String((prefillDescription ?? "").prefix(maxDescriptionLength)))
@@ -91,6 +100,7 @@ struct BugReportBottomSheet: View {
         }
       )
       .onPreferenceChange(SizePreferenceKey.self) { newSize in
+        guard currentStep != .success else { return }
         withAnimation {
           height = newSize.height
           heightUpdateCallback(height, useFullScreen)
@@ -108,6 +118,7 @@ struct BugReportBottomSheet: View {
             useFullScreen = true
             heightUpdateCallback(height, useFullScreen)
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+              guard currentStep == .reportForm else { return }
               focusedField = email.isEmpty ? .email : .description
             }
           }
@@ -138,7 +149,7 @@ struct BugReportBottomSheet: View {
   private var contentView: some View {
     reportFlowView
       .animation(
-        .spring(
+        reduceMotion ? nil : .spring(
           response: 0.35,
           dampingFraction: 0.86),
         value: currentStep
@@ -152,7 +163,65 @@ struct BugReportBottomSheet: View {
       formView
     case .typeSelection:
       reportTypeSelector
+    case .success:
+      successView
     }
+  }
+
+  private var successView: some View {
+    ZStack {
+      VStack(spacing: 16) {
+        Image(systemName: "checkmark.circle.fill")
+          .font(.system(size: 76, weight: .regular))
+          .foregroundStyle(accentColor)
+          .accessibilityHidden(true)
+        Text(successTitle)
+          .font(.title2.bold())
+          .accessibilityAddTraits(.isHeader)
+        Text(successSubtitle)
+          .font(.body)
+          .foregroundStyle(.secondary)
+        successButton
+          .controlSize(.large)
+          .padding(.top, 8)
+          .frame(maxWidth: .infinity)
+      }
+      .multilineTextAlignment(.center)
+      .padding(.horizontal, 20)
+      .padding(.top, 24)
+      .padding(.bottom, 24)
+      .background(GeometryReader { geometry in
+        Color.clear
+          .onAppear { reportSuccessHeight(geometry.size.height) }
+          .onChange(of: geometry.size.height) { reportSuccessHeight($0) }
+      })
+    }
+    .onAppear {
+      UIAccessibility.post(notification: .screenChanged, argument: successTitle)
+    }
+  }
+
+  @ViewBuilder
+  private var successButton: some View {
+    if #available(iOS 26.0, *) {
+      successActionButton.buttonStyle(.glassProminent)
+    } else {
+      successActionButton.buttonStyle(.borderedProminent)
+    }
+  }
+
+  private func reportSuccessHeight(_ height: CGFloat) {
+    guard height > 0, height.isFinite else { return }
+    heightUpdateCallback(height, false)
+  }
+
+  private var successActionButton: some View {
+    Button(action: { dismiss() }) {
+      Text(ZeroBugsStrings.value("submission.success.understood"))
+        .font(.body.weight(.semibold))
+        .foregroundStyle(Color.bgDefault)
+    }
+    .tint(accentColor)
   }
 
   @ViewBuilder
@@ -229,12 +298,20 @@ struct BugReportBottomSheet: View {
             reportType: selectedReportType ?? .bug
           )
         ) { result in
-          let presentation = submissionPresentation(for: result)
-          if presentation.shouldDismiss {
-            dismiss()
+          DispatchQueue.main.async {
+            guard submissionState == .submitting else { return }
+            let presentation = submissionPresentation(for: result)
+            if presentation.showsSuccess {
+              focusedField = nil
+              UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+              useFullScreen = false
+              withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) {
+                currentStep = .success
+              }
+            }
+            submissionError = presentation.error
+            submissionState = .idle
           }
-          submissionError = presentation.error
-          submissionState = .idle
         }
       },
       label: {

@@ -10,7 +10,7 @@ struct ReportTypeSelectionView: View {
       optionsView
       shakeToggleView
     }
-    .padding(.top, 16)
+    .padding(.top, 24)
     .padding(.horizontal, 20)
     .padding(.bottom, 32)
   }
@@ -45,7 +45,7 @@ struct ReportTypeSelectionView: View {
   }
 
   private var shakeToggleView: some View {
-    VStack(spacing: 0) {
+    VStack(spacing: 16) {
       Divider()
         .foregroundStyle(Color.borderMuted)
       HStack {

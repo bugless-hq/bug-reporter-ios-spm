@@ -12,7 +12,8 @@
   project-key errors, missing reports, screenshots, and logs.
 - [Network capture and privacy](network-capture.md): native metrics integration,
   interceptor limits, streaming/cancellation, capture policy and byte counts.
-- [Diagnostics safety release notes](releases/0.2.1.md): changes, migration, and verification.
+- [0.3.0 release notes](releases/0.3.0.md): success confirmation, diagnostics,
+  migration, verification, and rollback.
 
 ## Maintainer documentation
 

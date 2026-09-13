@@ -126,7 +126,37 @@ struct ZeroBugsTests {
 
     #expect(!presentation.shouldDismiss)
     #expect(presentation.error != nil)
+    #expect(!presentation.showsSuccess)
     #expect(presentation.error?.localizedDescription.isEmpty == false)
+  }
+
+  @Test func successfulSubmissionShowsConfirmationWithoutDismissal() {
+    let presentation = submissionPresentation(for: .success(()))
+    #expect(!presentation.shouldDismiss)
+    #expect(presentation.showsSuccess)
+    #expect(presentation.error == nil)
+  }
+
+  @Test @MainActor func presentationHapticOnlyFiresOncePerSheet() {
+    var haptics = 0
+    let controller = SheetViewController(prefillImage: nil, onSubmit: { _, _ in },
+      presentationHaptic: { haptics += 1 })
+    controller.loadViewIfNeeded()
+    controller.viewWillAppear(false)
+    controller.viewDidAppear(false)
+    controller.viewWillAppear(false)
+    controller.viewDidAppear(false)
+    #expect(haptics == 1)
+  }
+
+  @Test(arguments: ["en", "es", "ca", "uk"])
+  func successCopyIsLocalized(language: String) {
+    for key in ["submission.success.title", "submission.success.subtitle"] {
+      let value = String(localized: String.LocalizationValue(key), bundle: .module,
+                         locale: Locale(identifier: language))
+      #expect(!value.isEmpty)
+      #expect(value != key)
+    }
   }
 
   @Test(
