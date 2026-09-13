@@ -44,7 +44,8 @@ imports UIKit. Use Xcode's iOS SDK through the commands above.
 - Preserve ingestion-contract field names and error behavior. Coordinate a
   contract change before changing the wire format.
 - Redact Authorization, Cookie, project keys, tokens, passwords, and sensitive
-  query/body fields before captured network data leaves the device.
+  query/body fields by default. Any public opt-out must be explicit, bounded,
+  covered by tests, and documented as retaining potentially sensitive data.
 - Keep the hosted ingestion URL internal to the SDK. Public configuration must
   require only the project SDK token; coordinate an SDK release when the
   embedded HTTPS endpoint changes.
