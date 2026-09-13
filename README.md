@@ -37,7 +37,7 @@ own UI.
    https://github.com/0bugs-hq/bug-reporter-ios-spm
    ```
 
-4. Select **Exact Version** and enter `0.1.0`.
+4. Select **Exact Version** and enter `0.2.1`.
 5. Add the `ZeroBugs` product to your application target.
 
 ### Package.swift
@@ -46,7 +46,7 @@ own UI.
 dependencies: [
   .package(
     url: "https://github.com/0bugs-hq/bug-reporter-ios-spm.git",
-    exact: "0.1.0"
+    exact: "0.2.1"
   )
 ],
 targets: [
@@ -62,7 +62,7 @@ targets: [
 ]
 ```
 
-The pilot repository is private. See the
+If the repository is private, your GitHub account needs access. See the
 [installation guide](docs/installation.md) for repository authentication,
 SDK-token configuration, and integration verification.
 
@@ -156,12 +156,29 @@ for your 0bugs tenant.
 
 ## Network capture
 
-Network capture is opt-in and applies only to URLSession instances created from
-a configuration you pass to the SDK:
+Prefer the metadata-only delegate: it leaves native streaming,
+cancellation, cookies, caching and authentication intact and never reads
+headers or bodies. With default redaction it removes URL credentials, query
+strings and fragments.
+
+```swift
+let session = URLSession(
+  configuration: .ephemeral,
+  delegate: ZeroBugsNetworkMetricsDelegate(),
+  delegateQueue: nil
+)
+```
+
+If you already have a session delegate, forward its metrics callback as shown
+in [network capture](docs/network-capture.md); do not replace your delegate.
+
+For basic foreground HTTP data tasks only, opt-in interception can additionally
+capture headers and explicitly enabled bodies:
 
 ```swift
 let configuration = URLSessionConfiguration.default
 var logging = NetworkLoggingConfig()
+logging.logHeaders = false // Bodies are also off by default.
 logging.excludedDomains = ["payments.example.com", "auth.example.com"]
 
 ZeroBugsReporter.configureNetworkLogging(
@@ -172,11 +189,14 @@ ZeroBugsReporter.configureNetworkLogging(
 let session = URLSession(configuration: configuration)
 ```
 
-Common authentication headers, sensitive URL query items, and credential-shaped
+Common authentication headers, URL query strings, and credential-shaped
 body fields receive built-in redaction, but redaction is best effort. Treat all
 captured fields as potentially sensitive. Exclude sensitive domains and paths,
 review what your app sends, and obtain any consent required by your privacy
-policy. See the [integration and privacy guide](docs/integration.md#network-capture).
+policy. Redaction defaults on and can be explicitly disabled for controlled
+diagnostics; doing so can retain and upload credentials and personal data.
+Read the [interceptor limitations](docs/network-capture.md#interceptor-limitations)
+before enabling it.
 
 ## Documentation
 

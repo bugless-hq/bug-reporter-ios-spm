@@ -254,7 +254,7 @@ struct BugReportBottomSheet: View {
     if #available(iOS 26.0, *) {
       sendActionButton
         .buttonStyle(.glassProminent)
-        .tint(canSubmit ? accentColor.opacity(0.6) : Color.fgMuted)
+        .tint(canSubmit ? accentColor.opacity(0.8) : Color.fgMuted)
         .disabled(!canSubmit)
     } else {
       sendActionButton

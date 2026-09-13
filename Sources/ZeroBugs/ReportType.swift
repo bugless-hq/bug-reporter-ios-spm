@@ -3,8 +3,11 @@ import SwiftUI
 
 /// Represents the type of report being submitted
 public enum ReportType: String, CaseIterable {
+  /// A problem or malfunction.
   case bug = "bug"
+  /// A product or feature suggestion.
   case suggestion = "suggestion"
+  /// A question from the reporter.
   case question = "question"
 
   /// Display name for UI

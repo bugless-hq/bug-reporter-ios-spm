@@ -16,7 +16,7 @@ This project owns the ZeroBugs Swift Package SDK.
 | Captured logs, screenshots, attachments, or customer data | `docs/integration.md` and `../../docs/agents/tenancy-security.md` |
 | Tests or a behavioral change | `docs/testing.md` |
 | A version, tag, dependency rule, push, or package release | `docs/releasing.md` and `../../docs/agents/release-coordination.md` |
-| Pilot acceptance or a physical-device report | `../../docs/roadmap/oli-pilot/ios-sdk.md` and `../../docs/agents/task-handoff.md` |
+| A physical-device report | `../../docs/agents/task-handoff.md` |
 
 ## Ownership
 
@@ -44,12 +44,15 @@ imports UIKit. Use Xcode's iOS SDK through the commands above.
 - Preserve ingestion-contract field names and error behavior. Coordinate a
   contract change before changing the wire format.
 - Redact Authorization, Cookie, project keys, tokens, passwords, and sensitive
-  query/body fields before captured network data leaves the device.
+  query/body fields by default. Any public opt-out must be explicit, bounded,
+  covered by tests, and documented as retaining potentially sensitive data.
 - Keep the hosted ingestion URL internal to the SDK. Public configuration must
   require only the project SDK token; coordinate an SDK release when the
   embedded HTTPS endpoint changes.
 - Tests must cover request construction, project-key headers, redaction,
   screenshot/log multipart fields, and server error handling.
+- Every public type, property, initializer, enum case, and method must have
+  concise Swift documentation comments that are updated with its behavior.
 - Run `bin/test-ios` and the generic iOS Simulator build. Device-facing changes also require an Xcode
   simulator or physical-device smoke check recorded in the handoff.
 - Keep the package repository private unless a task explicitly authorizes a
