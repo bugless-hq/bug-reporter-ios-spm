@@ -50,6 +50,8 @@ imports UIKit. Use Xcode's iOS SDK through the commands above.
   embedded HTTPS endpoint changes.
 - Tests must cover request construction, project-key headers, redaction,
   screenshot/log multipart fields, and server error handling.
+- Every public type, property, initializer, enum case, and method must have
+  concise Swift documentation comments that are updated with its behavior.
 - Run `bin/test-ios` and the generic iOS Simulator build. Device-facing changes also require an Xcode
   simulator or physical-device smoke check recorded in the handoff.
 - Keep the package repository private unless a task explicitly authorizes a

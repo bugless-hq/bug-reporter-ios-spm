@@ -47,6 +47,7 @@ actor MetadataStorageActor {
     self.gatherAttachmentsBlock = gatherAttachmentsBlock
   }
 
+  /// Clears stored reporter identity, attributes, and callbacks.
   public func reset() {
     self.userId = nil
     self.userName = nil

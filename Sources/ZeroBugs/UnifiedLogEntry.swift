@@ -1,10 +1,14 @@
 import Foundation
 
+/// Kind of diagnostic entry stored with a report.
 public enum LogEntryType: String, Codable, Sendable {
+  /// Application log message.
   case regular = "regular"
+  /// Network request and response metadata.
   case network = "network"
 }
 
+/// Encoded diagnostic entry attached to a report.
 public struct UnifiedLogEntry: Codable, Sendable {
   // MARK: - Constants
 
@@ -14,12 +18,17 @@ public struct UnifiedLogEntry: Codable, Sendable {
 
   // MARK: - Properties
 
+  /// ISO-8601 timestamp for the entry.
   public let timestamp: String
+  /// Diagnostic entry kind.
   public let type: LogEntryType
 
   // Regular log fields
+  /// Severity for a regular log entry.
   public let level: LogLevel?
+  /// Message for a regular log entry.
   public let message: String?
+  /// Source filename for a regular log entry.
   public let file: String?
   let line: UInt?
 
@@ -96,7 +105,7 @@ public struct UnifiedLogEntry: Codable, Sendable {
    self.responseSize = responseSize
  }
 
-  /// Create a size-limited version of this log entry
+  /// Returns a copy truncated to the SDK entry-size limit.
   public func sizeLimited() -> UnifiedLogEntry {
     guard let size = calculateSize() else {
       return self
@@ -107,7 +116,7 @@ public struct UnifiedLogEntry: Codable, Sendable {
     return truncateToFit()
   }
 
-  /// Check if this log entry is within size limits
+  /// Indicates whether the encoded entry fits the SDK size limit.
   public var isWithinSizeLimit: Bool {
     guard let size = calculateSize() else { return true }
     return size <= Self.maxEntrySizeBytes

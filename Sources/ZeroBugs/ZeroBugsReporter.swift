@@ -1,6 +1,7 @@
 import SwiftUI
 import UIKit
 
+/// Configures ZeroBugs and presents the in-app report flow.
 public class ZeroBugsReporter {
   /// Tint used by subsequently presented report sheets. Set on the main actor.
   @MainActor public static var accentColor: Color = .blue
@@ -12,46 +13,54 @@ public class ZeroBugsReporter {
 
   private init() {}
 
+  /// Configures the SDK with the project's app token.
   public static func configure(sdkToken: String) {
     configurationStore.set(sdkToken: sdkToken)
   }
 
+  /// Sets the reporter's email address for future reports.
   public static func set(userEmail: String) {
     Task {
       await MetadataStorageActor.shared.set(userEmail: userEmail)
     }
   }
 
+  /// Sets or removes a custom reporter attribute.
   public static func setAttribute(key: String, value: String?) {
     Task {
       await MetadataStorageActor.shared.setAttribute(key: key, value: value)
     }
   }
 
+  /// Sets an asynchronous provider for report attachments.
   public static func set(gatherAttachmentsBlock: @Sendable @escaping () async -> [Attachment]) {
     Task {
       await MetadataStorageActor.shared.set(gatherAttachmentsBlock: gatherAttachmentsBlock)
     }
   }
 
+  /// Sets a callback invoked after a report is submitted successfully.
   public static func set(submissionCallback: @Sendable @escaping () -> Void) {
     Task {
       await MetadataStorageActor.shared.set(submissionCallback: submissionCallback)
     }
   }
 
+  /// Clears stored reporter metadata and callbacks.
   public static func reset() {
     Task {
       await MetadataStorageActor.shared.reset()
     }
   }
 
+  /// Sets the reporter's numeric identifier for future reports.
   public static func set(userId: Int) {
     Task {
       await MetadataStorageActor.shared.set(userId: userId)
     }
   }
 
+  /// Sets the reporter's display name for future reports.
   public static func set(username: String) {
     Task {
       await MetadataStorageActor.shared.set(username: username)
@@ -59,6 +68,7 @@ public class ZeroBugsReporter {
   }
 
   // MARK: - Network Logging Configuration
+  /// Enables isolated network capture for sessions created from the configuration.
   public static func configureNetworkLogging(
     urlSessionConfig: URLSessionConfiguration,
     loggingConfig: NetworkLoggingConfig
@@ -66,17 +76,18 @@ public class ZeroBugsReporter {
     NetworkLogger.enableLogging(for: urlSessionConfig, loggingConfig: loggingConfig)
   }
 
-  /// Disable network logging for a specific URLSessionConfiguration
-  /// - Parameter config: The URLSessionConfiguration to disable logging for
+  /// Disables network capture for sessions created from the configuration.
   public static func disableNetworkLogging(for sessionConfig: URLSessionConfiguration) {
     NetworkLogger.disableLogging(for: sessionConfig)
   }
 
   // MARK: - Log Management
+  /// Replaces the active automatic log-capture configuration.
   public static func configureLogCapture(_ configuration: LogCaptureConfiguration) {
     AutomaticLogCapture.shared.configure(configuration)
   }
 
+  /// Clears manually and automatically captured diagnostic history.
   public static func clearAllLogs() {
     AutomaticLogCapture.shared.clear()
     Task {
@@ -85,6 +96,7 @@ public class ZeroBugsReporter {
   }
   // MARK: - Logging
 
+  /// Adds an application message to the next report's diagnostic history.
   public static func log(
     _ message: String,
     level: LogLevel = .info,
@@ -110,7 +122,7 @@ public class ZeroBugsReporter {
 
   // MARK: - Manual Network Logging
 
-  /// Stores a completed network entry. Bodies are opt-in; supplied byte counts are preserved.
+  /// Stores a completed network entry using the supplied capture policy.
   public static func logNetworkRequest(
     request: NetworkRequest,
     response: NetworkResponse,
@@ -125,6 +137,7 @@ public class ZeroBugsReporter {
 
   // MARK: - UI Helper Methods
 
+  /// Presents the report form from the application's top view controller.
   public static func presentBugReportForm(
     application: UIApplication? = nil,
     completion: (@Sendable () -> Void)?
@@ -276,13 +289,20 @@ private struct BugReportResponse: Codable {
 
 // MARK: - Error Types
 
+/// Error produced while preparing or submitting a report.
 public enum BugReporterError: LocalizedError, Sendable {
+  /// The SDK has not been configured with an app token.
   case notConfigured
+  /// The server returned an unreadable response.
   case invalidResponse
+  /// The server rejected the report with a status code and message.
   case serverError(Int, String)
+  /// The report payload could not be encoded.
   case encodingError(Error)
+  /// The request failed before receiving a valid server response.
   case transportError(String)
 
+  /// Localized description suitable for display to the reporter.
   public var errorDescription: String? {
     switch self {
     case .notConfigured:

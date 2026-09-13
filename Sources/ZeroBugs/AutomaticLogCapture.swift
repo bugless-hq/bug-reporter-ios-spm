@@ -4,20 +4,30 @@ import Darwin
 
 /// Both capture sources are disabled until explicitly enabled by the host app.
 public struct LogCaptureConfiguration: Sendable {
+  /// Collects current-process Apple unified log entries.
   public var collectAppleLogs = false
+  /// Captures text written to standard output.
   public var captureStandardOutput = false
+  /// Captures text written to standard error.
   public var captureStandardError = false
   /// Best-effort credential redaction. Disable only when the host app explicitly
   /// accepts retaining and uploading unredacted diagnostic content.
   public var redactSensitiveData = true
+  /// Maximum age, in seconds, of Apple log entries to collect.
   public var lookback: TimeInterval = 300
+  /// Maximum number of automatically captured entries to retain.
   public var maxEntries = 200
+  /// Maximum total bytes of automatically captured entries to retain.
   public var maxBytes = 256 * 1024
+  /// Apple log subsystems to include, or all subsystems when empty.
   public var subsystems: Set<String> = []
+  /// Apple log categories to include, or all categories when empty.
   public var categories: Set<String> = []
+  /// Log levels eligible for automatic capture.
   public var levels: Set<LogLevel> = [.debug, .info, .warning, .error, .critical]
   /// Called on the capture queue. Return nil to omit a message. Must not log.
   public var filter: @Sendable (String) -> String? = { $0 }
+  /// Creates a configuration with automatic capture disabled.
   public init() {}
 
   func acceptsApple(subsystem: String, category: String) -> Bool {

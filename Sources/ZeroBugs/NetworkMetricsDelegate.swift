@@ -4,13 +4,16 @@ import Foundation
 /// delegate should call ZeroBugsReporter.logNetworkMetrics from didFinishCollecting.
 /// No authentication, redirect, caching, streaming, or cancellation callbacks are replaced.
 public final class ZeroBugsNetworkMetricsDelegate: NSObject, URLSessionTaskDelegate, Sendable {
+  /// Configuration used when storing metadata-only entries.
   public let configuration: NetworkLoggingConfig
 
+  /// Creates a metadata delegate with bodies and headers omitted by default.
   public init(configuration: NetworkLoggingConfig = NetworkLoggingConfig(logHeaders: false)) {
     self.configuration = configuration
     super.init()
   }
 
+  /// Stores metadata after URLSession finishes collecting task metrics.
   public func urlSession(
     _ session: URLSession, task: URLSessionTask, didFinishCollecting metrics: URLSessionTaskMetrics
   ) {

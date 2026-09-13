@@ -301,18 +301,20 @@ struct BugReport {
 }
 
 // MARK: - Attachment Model
+/// Binary file attached to a submitted report.
 public struct Attachment: Sendable {
   let data: Data
   let filename: String
   let mimeType: String
 
+  /// Creates an attachment with an explicit MIME type.
   public init(data: Data, filename: String, mimeType: String) {
     self.data = data
     self.filename = filename
     self.mimeType = mimeType
   }
 
-  // Convenience initializer for common file types
+  /// Creates an attachment by inferring its MIME type from the filename.
   public init(data: Data, filename: String) {
     self.data = data
     self.filename = filename

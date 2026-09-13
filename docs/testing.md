@@ -18,6 +18,10 @@ xcodebuild \
 Run both commands before a tag. Record the Xcode version, selected simulator,
 test count, and failures or warnings that affect consumers.
 
+Review the exported source surface before release. Every public type, property,
+initializer, enum case, and method must have a concise Swift documentation
+comment that reflects current behavior.
+
 ## Required behavior coverage
 
 Tests for a release must cover:

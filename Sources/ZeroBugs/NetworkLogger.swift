@@ -1,21 +1,33 @@
 import Foundation
 import ObjectiveC
 
+/// Configures diagnostic capture for an opted-in URL session.
 public struct NetworkLoggingConfig: Sendable {
+  /// Includes request and response headers in captured entries.
   public var logHeaders: Bool
+  /// Includes bounded request bodies in captured entries.
   public var logRequestBody: Bool
+  /// Includes bounded response bodies in captured entries.
   public var logResponseBody: Bool
   /// Best-effort credential redaction. Disable only when the host app explicitly
   /// accepts retaining and uploading unredacted network diagnostics.
   public var redactSensitiveData: Bool
+  /// Maximum number of body bytes retained per captured field.
   public var maxBodySize: Int
+  /// Maximum number of characters retained from a URL.
   public var maxUrlLength: Int
+  /// Maximum number of characters retained per header value.
   public var maxHeaderValueLength: Int
+  /// Maximum number of characters retained from an error message.
   public var maxErrorMessageLength: Int
+  /// Maximum number of headers retained per request or response.
   public var maxHeadersCount: Int
+  /// Host names excluded from capture.
   public var excludedDomains: Set<String>
+  /// Exact URL paths excluded from capture.
   public var excludedPaths: Set<String>
 
+  /// Creates a bounded network-capture configuration.
   public init(
     logHeaders: Bool = true, logRequestBody: Bool = false, logResponseBody: Bool = false,
     redactSensitiveData: Bool = true,

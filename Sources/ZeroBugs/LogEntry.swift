@@ -26,11 +26,17 @@ struct LogEntry: Codable, Sendable {
 
 // MARK: - Bug Report Model
 
+/// Severity assigned to a captured diagnostic message.
 public enum LogLevel: String, Sendable, Codable {
+  /// Diagnostic information useful during development.
   case debug
+  /// General runtime information.
   case info
+  /// A recoverable condition that may need attention.
   case warning
+  /// A failed operation.
   case error = "err"
+  /// A severe failure requiring immediate attention.
   case critical = "crit"
 
 }
