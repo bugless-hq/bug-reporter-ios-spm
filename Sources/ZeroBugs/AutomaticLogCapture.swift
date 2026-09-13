@@ -7,6 +7,9 @@ public struct LogCaptureConfiguration: Sendable {
   public var collectAppleLogs = false
   public var captureStandardOutput = false
   public var captureStandardError = false
+  /// Best-effort credential redaction. Disable only when the host app explicitly
+  /// accepts retaining and uploading unredacted diagnostic content.
+  public var redactSensitiveData = true
   public var lookback: TimeInterval = 300
   public var maxEntries = 200
   public var maxBytes = 256 * 1024
@@ -37,7 +40,8 @@ struct CaptureBuffer {
       let filtered = configuration.filter(entry.message) else { return }
     var safe = entry
     // Bound each entry before retaining it, even if the custom filter expands it.
-    safe.message = Self.redact(String(filtered.prefix(4000)))
+    let bounded = String(filtered.prefix(4000))
+    safe.message = configuration.redactSensitiveData ? Self.redact(bounded) : bounded
     safe.source = String(safe.source.prefix(256))
     entries.append(safe)
     entries.sort { $0.date < $1.date }
@@ -50,8 +54,8 @@ struct CaptureBuffer {
 
   static func redact(_ message: String) -> String {
     let patterns = [
-      #"(?i)\bBearer\s+[^\s\"',;]+"#,
-      #"(?i)\b(?:authorization|cookie|password|secret|token|api[_-]?key|x-zerobugs-project-key)\b[\"']?\s*[:=]\s*(?:\"[^\"]*\"|'[^']*'|[^\s,;]+)"#,
+      #"(?i)\b(?:Bearer|Basic)\s+[^\s\"',;]+"#,
+      #"(?i)\b[a-z0-9_.-]*(?:authorization|cookie|password|secret|token|api[_-]?key|x-zerobugs-project-key)[a-z0-9_.-]*[\"']?\s*[:=]\s*(?:\"[^\"]*\"|'[^']*'|[^\s,;]+)"#,
       #"\bzb_pk_[A-Za-z0-9_-]+"#
     ]
     return patterns.reduce(message) { value, pattern in

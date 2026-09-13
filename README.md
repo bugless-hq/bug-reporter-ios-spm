@@ -163,7 +163,8 @@ See [patch release notes](docs/releases/0.2.1.md).
 
 For the patch, prefer the metadata-only delegate: it leaves native streaming,
 cancellation, cookies, caching and authentication intact and never reads
-headers or bodies. It removes URL credentials, query strings and fragments.
+headers or bodies. With default redaction it removes URL credentials, query
+strings and fragments.
 
 ```swift
 let session = URLSession(
@@ -197,7 +198,9 @@ Common authentication headers, URL query strings, and credential-shaped
 body fields receive built-in redaction, but redaction is best effort. Treat all
 captured fields as potentially sensitive. Exclude sensitive domains and paths,
 review what your app sends, and obtain any consent required by your privacy
-policy. Read the [interceptor limitations](docs/network-capture.md#interceptor-limitations)
+policy. Redaction defaults on and can be explicitly disabled for controlled
+diagnostics; doing so can retain and upload credentials and personal data.
+Read the [interceptor limitations](docs/network-capture.md#interceptor-limitations)
 before enabling it.
 
 ## Documentation

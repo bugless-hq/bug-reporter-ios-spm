@@ -31,11 +31,15 @@ extension ZeroBugsReporter {
     let entry = NetworkLogEntry(
       timestamp: metrics.taskInterval.start, method: request.httpMethod ?? "GET",
       url: request.url.map {
-        Sanitizer.limit(url: $0.absoluteString, toLength: loggingConfig.maxUrlLength)
+        Sanitizer.limit(
+          url: $0.absoluteString, toLength: loggingConfig.maxUrlLength,
+          redacting: loggingConfig.redactSensitiveData)
       },
       responseStatus: (task.response as? HTTPURLResponse)?.statusCode,
       duration: metrics.taskInterval.duration,
-      error: Sanitizer.error(task.error, limit: loggingConfig.maxErrorMessageLength),
+      error: Sanitizer.error(
+        task.error, limit: loggingConfig.maxErrorMessageLength,
+        redacting: loggingConfig.redactSensitiveData),
       requestSize: transactions.reduce(0) { $0 + max(0, $1.countOfRequestBodyBytesSent) },
       responseSize: transactions.reduce(0) { $0 + max(0, $1.countOfResponseBodyBytesReceived) }
     )

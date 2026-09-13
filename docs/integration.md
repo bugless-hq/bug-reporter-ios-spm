@@ -117,6 +117,7 @@ capture.lookback = 300
 capture.maxEntries = 200
 capture.maxBytes = 256 * 1024
 capture.levels = [.info, .warning, .error, .critical]
+capture.redactSensitiveData = true // Default; keep enabled for normal use.
 capture.filter = { message in
   message.contains("customer-profile") ? nil : message
 }
@@ -150,6 +151,13 @@ a message. It must be quick and must not log, call capture configuration, or
 call clearAllLogs. Common credential-shaped text receives best-effort redaction
 after filtering, but arbitrary sensitive prose cannot be detected automatically.
 Review messages and privacy disclosures before enabling either source.
+
+Set `redactSensitiveData = false` only when an app intentionally needs the
+unmodified content exposed to the SDK and accepts that credentials and personal
+data may be retained and uploaded with a report. This affects both Apple and
+stdout/stderr messages; Apple's own privacy substitutions cannot be reversed.
+Capture remains bounded and filtered, but the SDK provides no credential protection
+in this mode. Prefer a filter that removes application-specific sensitive values.
 
 Reconfiguration restores old stream descriptors, discards the previous automatic
 history, and installs only the newly requested readers. Disable both sources by

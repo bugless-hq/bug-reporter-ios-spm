@@ -5,6 +5,9 @@ public struct NetworkLoggingConfig: Sendable {
   public var logHeaders: Bool
   public var logRequestBody: Bool
   public var logResponseBody: Bool
+  /// Best-effort credential redaction. Disable only when the host app explicitly
+  /// accepts retaining and uploading unredacted network diagnostics.
+  public var redactSensitiveData: Bool
   public var maxBodySize: Int
   public var maxUrlLength: Int
   public var maxHeaderValueLength: Int
@@ -15,6 +18,7 @@ public struct NetworkLoggingConfig: Sendable {
 
   public init(
     logHeaders: Bool = true, logRequestBody: Bool = false, logResponseBody: Bool = false,
+    redactSensitiveData: Bool = true,
     maxBodySize: Int = 10000, maxUrlLength: Int = 2000,
     maxHeaderValueLength: Int = 500, maxErrorMessageLength: Int = 1000,
     maxHeadersCount: Int = 50, excludedDomains: Set<String> = [],
@@ -23,6 +27,7 @@ public struct NetworkLoggingConfig: Sendable {
     self.logHeaders = logHeaders
     self.logRequestBody = logRequestBody
     self.logResponseBody = logResponseBody
+    self.redactSensitiveData = redactSensitiveData
     self.maxBodySize = maxBodySize
     self.maxUrlLength = maxUrlLength
     self.maxHeaderValueLength = maxHeaderValueLength
@@ -104,18 +109,28 @@ actor NetworkLoggerActor {
     }
     return NetworkLogEntry(
       timestamp: request.timestamp, method: request.method ?? "GET",
-      url: request.url.map { Sanitizer.limit(url: $0, toLength: configuration.maxUrlLength) },
+      url: request.url.map {
+        Sanitizer.limit(
+          url: $0, toLength: configuration.maxUrlLength,
+          redacting: configuration.redactSensitiveData)
+      },
       headers: configuration.logHeaders
         ? Sanitizer.extractHeaders(from: request.headers, configuration: configuration) : nil,
       requestBody: configuration.logRequestBody
-        ? Sanitizer.body(request.body, limit: configuration.bodyLimit) : nil,
+        ? Sanitizer.body(
+          request.body, limit: configuration.bodyLimit,
+          redacting: configuration.redactSensitiveData) : nil,
       responseStatus: response.statusCode,
       responseHeaders: configuration.logHeaders
         ? Sanitizer.extractHeaders(from: response.headers, configuration: configuration) : nil,
       responseBody: configuration.logResponseBody
-        ? Sanitizer.body(response.body, limit: configuration.bodyLimit) : nil,
+        ? Sanitizer.body(
+          response.body, limit: configuration.bodyLimit,
+          redacting: configuration.redactSensitiveData) : nil,
       duration: response.taskDuration,
-      error: Sanitizer.error(response.error, limit: configuration.maxErrorMessageLength),
+      error: Sanitizer.error(
+        response.error, limit: configuration.maxErrorMessageLength,
+        redacting: configuration.redactSensitiveData),
       requestSize: request.size, responseSize: response.size
     )
   }
@@ -174,7 +189,8 @@ class ZeroBugsURLProtocol: URLProtocol, URLSessionDataDelegate, @unchecked Senda
     }
     if config.logRequestBody {
       requestBody = Sanitizer.body(
-        task?.originalRequest?.httpBody ?? request.httpBody, limit: config.bodyLimit)
+        task?.originalRequest?.httpBody ?? request.httpBody, limit: config.bodyLimit,
+        redacting: config.redactSensitiveData)
     }
     Self.setProperty(true, forKey: Self.handled, in: outbound)
     let queue = OperationQueue()
@@ -263,13 +279,21 @@ class ZeroBugsURLProtocol: URLProtocol, URLSessionDataDelegate, @unchecked Senda
     if let config = captureContext?.logging {
       let entry = NetworkLogEntry(
         timestamp: started, method: request.httpMethod ?? "GET",
-        url: request.url.map { Sanitizer.limit(url: $0.absoluteString, toLength: config.maxUrlLength) },
+        url: request.url.map {
+          Sanitizer.limit(
+            url: $0.absoluteString, toLength: config.maxUrlLength,
+            redacting: config.redactSensitiveData)
+        },
         headers: requestHeaders, requestBody: requestBody, responseStatus: responseStatus,
         responseHeaders: responseHeaders,
         responseBody: config.logResponseBody
-          ? Sanitizer.body(sample, limit: config.bodyLimit, complete: received == Int64(sample.count)) : nil,
+          ? Sanitizer.body(
+            sample, limit: config.bodyLimit, complete: received == Int64(sample.count),
+            redacting: config.redactSensitiveData) : nil,
         duration: ProcessInfo.processInfo.systemUptime - clockStart,
-        error: Sanitizer.error(error, limit: config.maxErrorMessageLength),
+        error: Sanitizer.error(
+          error, limit: config.maxErrorMessageLength,
+          redacting: config.redactSensitiveData),
         requestSize: transfer?.countOfBytesSent ?? 0, responseSize: received)
       Task { await LogStorageActor.shared.addLogEntry(.init(networkLog: entry)) }
     }
@@ -302,14 +326,14 @@ struct Sanitizer {
   private static func sensitive(_ key: String) -> Bool {
     let normalized = key.lowercased().filter { $0.isLetter || $0.isNumber }
     return sensitiveFields.contains(normalized)
-      || normalized.hasSuffix("token") || normalized.hasSuffix("password")
-      || normalized.hasSuffix("secret") || normalized.hasSuffix("apikey")
+      || ["token", "password", "secret", "apikey", "authorization", "cookie", "session"]
+        .contains(where: normalized.contains)
   }
   static func limitString(_ string: String, to maxLength: Int) -> String {
     String(string.prefix(max(0, maxLength)))
   }
-  static func limit(url: String, toLength: Int) -> String {
-    limitString(sanitizeURL(url), to: min(2000, max(0, toLength)))
+  static func limit(url: String, toLength: Int, redacting: Bool = true) -> String {
+    limitString(redacting ? sanitizeURL(url) : url, to: min(2000, max(0, toLength)))
   }
   static func sanitizeURL(_ url: String) -> String {
     guard var components = URLComponents(string: url) else { return "[INVALID URL]" }
@@ -323,8 +347,11 @@ struct Sanitizer {
   static func limit(error: String, messageLength: Int) -> String {
     limitString(redactSensitiveData(from: error), to: max(0, messageLength))
   }
-  static func error(_ error: Error?, limit: Int) -> String? {
+  static func error(_ error: Error?, limit: Int, redacting: Bool = true) -> String? {
     guard let error else { return nil }
+    if !redacting {
+      return limitString(error.localizedDescription, to: min(1000, max(0, limit)))
+    }
     // localizedDescription/userInfo can contain a raw URL, credentials or server text.
     let ns = error as NSError
     return limitString("Network error (code \(ns.code))", to: min(1000, max(0, limit)))
@@ -337,13 +364,17 @@ struct Sanitizer {
     for (key, value) in headers.sorted(by: { $0.key < $1.key })
       .prefix(min(50, max(0, configuration.maxHeadersCount))) {
       let safe: String
-      if sensitiveHeaders.contains(key.lowercased()) || sensitive(key) || key.lowercased() == "link" {
+      if configuration.redactSensitiveData
+        && (sensitiveHeaders.contains(key.lowercased()) || sensitive(key)
+          || key.lowercased() == "link") {
         safe = "[REDACTED]"
-      } else if ["location", "content-location", "referer"].contains(key.lowercased()) {
+      } else if configuration.redactSensitiveData
+        && ["location", "content-location", "referer"].contains(key.lowercased()) {
         safe = sanitizeURL(value)
       } else {
-        safe = redactSensitiveData(from:
-          limitString(value, to: min(500, max(0, configuration.maxHeaderValueLength))))
+        let bounded = limitString(
+          value, to: min(500, max(0, configuration.maxHeaderValueLength)))
+        safe = configuration.redactSensitiveData ? redactSensitiveData(from: bounded) : bounded
       }
       result[limitString(key, to: 256)] =
         limitString(safe, to: min(500, max(0, configuration.maxHeaderValueLength)))
@@ -354,7 +385,9 @@ struct Sanitizer {
   static func extractResponseBody(from data: Data?) -> String? { body(data, limit: 10000) }
   static func sanitizeBody(_ data: Data) -> String? { body(data, limit: 10000) }
 
-  static func body(_ data: Data?, limit: Int, complete: Bool = true) -> String? {
+  static func body(
+    _ data: Data?, limit: Int, complete: Bool = true, redacting: Bool = true
+  ) -> String? {
     let limit = min(10000, max(0, limit))
     guard limit > 0, let data, !data.isEmpty else { return nil }
     // Do not parse/format an oversized payload or attempt to redact an incomplete secret.
@@ -364,21 +397,23 @@ struct Sanitizer {
     let result: String
     if let json = try? JSONSerialization.jsonObject(with: data, options: [.fragmentsAllowed]),
        let encoded = try? JSONSerialization.data(
-         withJSONObject: redactJSON(json), options: [.sortedKeys, .fragmentsAllowed]) {
+         withJSONObject: redacting ? redactJSON(json) : json,
+         options: [.sortedKeys, .fragmentsAllowed]) {
       result = String(decoding: encoded, as: UTF8.self)
     } else if let string = String(data: data, encoding: .utf8) {
       // Malformed JSON may hide escaped or incomplete credential keys.
-      if ["{", "["].contains(string.trimmingCharacters(in: .whitespacesAndNewlines).first) {
+      if redacting
+        && ["{", "["].contains(string.trimmingCharacters(in: .whitespacesAndNewlines).first) {
         return nil
       }
-      if string.contains("="), !string.contains(where: { $0.isWhitespace }),
+      if redacting, string.contains("="), !string.contains(where: { $0.isWhitespace }),
         var form = URLComponents(string: "?" + string), let items = form.queryItems {
         form.queryItems = items.map {
           URLQueryItem(name: $0.name,
             value: sensitive($0.name) ? "[REDACTED]" : $0.value.map(redactSensitiveData))
         }
         result = form.percentEncodedQuery ?? "[OMITTED]"
-      } else { result = redactSensitiveData(from: string) }
+      } else { result = redacting ? redactSensitiveData(from: string) : string }
     } else { return nil }
     var bytes = Data(result.utf8.prefix(limit))
     while !bytes.isEmpty {

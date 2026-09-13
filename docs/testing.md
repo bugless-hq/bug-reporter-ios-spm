@@ -49,7 +49,8 @@ repeated measurements must update the same constraint rather than add new ones.
 ## Automatic log capture checks
 
 `AutomaticLogCaptureTests` covers fragmented UTF-8/newlines, oversized partial
-lines, level/subsystem/category filters, redaction, count/byte limits, ordering,
+lines, level/subsystem/category filters, default and disabled redaction,
+count/byte limits, ordering,
 disabled/reconfigured collection, and pipe forwarding/restoration using a private
 descriptor. Tests never redirect the test runner's standard streams.
 
@@ -64,7 +65,8 @@ fixtures; do not treat missing debug/private entries as guaranteed SDK failures.
 `NetworkCaptureTests` uses `LocalHTTPServer` bound to loopback on an ephemeral
 port. It covers all eight header/body flag combinations against stored entries,
 manual entries through the public facade, query/header/structured-body redaction,
-negative/zero/hard limits, real metadata byte counts, and URLSession.shared bypass.
+explicit unredacted capture, negative/zero/hard limits, real metadata byte counts,
+and URLSession.shared bypass.
 The stream's final event is sent only after the caller receives the first event;
 cancellation waits for the server to observe connection closure before attempting
 another send. Both checks run with interception and native metadata integration.

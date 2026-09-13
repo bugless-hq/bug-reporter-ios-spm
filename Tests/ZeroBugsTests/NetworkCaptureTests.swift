@@ -286,9 +286,12 @@ struct NetworkCaptureTests {
     #expect(!defaults.logRequestBody && !defaults.logResponseBody)
     #expect(NetworkLoggingConfig(maxBodySize: -1).bodyLimit == 0)
     #expect(NetworkLoggingConfig(maxBodySize: .max).bodyLimit == 10000)
-    let json = Data(#"{"password":123,"nested":{"access_token":["secret"]},"safe":"ok"}"#.utf8)
+    let json = Data(
+      #"{"password":123,"password_confirmation":"confirmation-secret","nested":{"access_token":["secret"]},"safe":"ok"}"#
+        .utf8)
     let redacted = try #require(Sanitizer.body(json, limit: 1000))
     #expect(!redacted.contains("123") && !redacted.contains("secret"))
+    #expect(!redacted.contains("confirmation-secret"))
     #expect(redacted.contains("ok"))
     #expect(Sanitizer.body(json, limit: 0) == nil)
     #expect((Sanitizer.body(json, limit: 3)?.utf8.count ?? 0) <= 3)
@@ -307,6 +310,36 @@ struct NetworkCaptureTests {
     #expect(Sanitizer.extractHeaders(from: [
       "Location": "https://user:password@example.test/path?credential=secret"
     ])?["Location"] == "https://example.test/path")
+  }
+
+  @Test func redactionCanBeExplicitlyDisabledWithoutDisablingBounds() throws {
+    let config = NetworkLoggingConfig(
+      logHeaders: true, logRequestBody: true, logResponseBody: true,
+      redactSensitiveData: false, maxBodySize: 1000)
+    let secret = "fixture-secret"
+    let url = "https://user:password@example.test/path?token=\(secret)#fragment"
+    let body = Data(#"{"password_confirmation":"fixture-secret"}"#.utf8)
+    let entry = try #require(NetworkLoggerActor.makeEntry(
+      request: NetworkRequest(
+        timestamp: Date(), method: "POST", url: url,
+        headers: ["Authorization": "Basic dXNlcjpwYXNz"], body: body, size: 41),
+      response: NetworkResponse(
+        body: body, taskDuration: 0.2, statusCode: 200,
+        headers: ["Set-Cookie": "session=fixture-secret"], size: 41,
+        error: NSError(
+          domain: "fixture", code: 9,
+          userInfo: [NSLocalizedDescriptionKey: "transport fixture-secret"])),
+      configuration: config))
+    #expect(entry.url == url)
+    #expect(entry.headers?["Authorization"] == "Basic dXNlcjpwYXNz")
+    #expect(entry.requestBody?.contains(secret) == true)
+    #expect(entry.responseHeaders?["Set-Cookie"]?.contains(secret) == true)
+    #expect(entry.responseBody?.contains(secret) == true)
+    #expect(entry.error == "transport fixture-secret")
+
+    let bounded = Sanitizer.body(
+      Data(repeating: 65, count: 100), limit: 8, redacting: false)
+    #expect((bounded?.utf8.count ?? 0) <= 8)
   }
 
   @Test func exclusionsBypassInterceptionAndBackgroundConfigurationIsUnchanged() async throws {

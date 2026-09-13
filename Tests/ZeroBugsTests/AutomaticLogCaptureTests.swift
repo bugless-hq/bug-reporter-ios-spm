@@ -67,6 +67,34 @@ struct AutomaticLogCaptureTests {
     #expect(buffer.entries.isEmpty)
   }
 
+  @Test func redactionCoversReviewedCredentialFormatsAndCanBeDisabled() {
+    let credentials = [
+      "access_token=fixture-secret",
+      "Authorization: Basic dXNlcjpwYXNz",
+      #"password_confirmation="fixture-password""#,
+    ]
+    var config = LogCaptureConfiguration()
+    var protected = CaptureBuffer()
+    for credential in credentials {
+      protected.append(.init(
+        date: Date(), level: .info, message: credential, source: "stdout"
+      ), configuration: config)
+    }
+    let protectedText = protected.entries.map(\.message).joined(separator: "\n")
+    #expect(!protectedText.contains("fixture-secret"))
+    #expect(!protectedText.contains("dXNlcjpwYXNz"))
+    #expect(!protectedText.contains("fixture-password"))
+
+    config.redactSensitiveData = false
+    var unredacted = CaptureBuffer()
+    for credential in credentials {
+      unredacted.append(.init(
+        date: Date(), level: .info, message: credential, source: "stdout"
+      ), configuration: config)
+    }
+    #expect(unredacted.entries.map(\.message) == credentials)
+  }
+
   @Test func streamPreservesOutputAndRestoresDescriptor() throws {
     let originalPipe = Pipe()
     let descriptor = dup(originalPipe.fileHandleForWriting.fileDescriptor)

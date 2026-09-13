@@ -31,10 +31,10 @@ func urlSession(
 ```
 
 Do **not** call configureNetworkLogging for these sessions. The helper only
-reads method, sanitized original URL (origin/path), final status, timing and
+reads method, original URL, final status, timing and
 transaction byte counters. It never reads headers, request bodies, streams,
-response bodies or error userInfo, even if capture flags are true. All URL
-userinfo, queries and fragments are removed before retention. Paths can still
+response bodies or error userInfo, even if capture flags are true. With default
+redaction, all URL userinfo, queries and fragments are removed before retention. Paths can still
 contain customer identifiers: exclude sensitive hosts/paths or keep manually
 logging an app-sanitized route template instead.
 
@@ -42,7 +42,9 @@ Metrics body counts sum all transactions (redirects/retries included), and
 include wire transfer/content encoding and protocol framing. Cached responses
 can have zero transferred bytes. Timing is Apple's task interval. The helper
 records once when you invoke it: call once per task, not again at completion.
-It reports task.error only if already populated at the metrics callback; for
+With redaction disabled, the original URL and localized task error can be stored;
+metadata-only still never reads headers or bodies. It reports task.error only if
+already populated at the metrics callback; for
 reliable final error reporting use your app's completion callback and the
 manual API below. Metrics are not promised for every failed/background task.
 
@@ -62,6 +64,7 @@ var capture = NetworkLoggingConfig(
   logHeaders: false,
   logRequestBody: false,
   logResponseBody: false,
+  redactSensitiveData: true, // Default; keep enabled for normal use.
   maxBodySize: 4096
 )
 capture.excludedDomains = ["auth.example.com", "payments.example.com"]
@@ -104,9 +107,10 @@ copied rather than replaced with default shared stores.
   same bound (using the originating task's Data body when URLSession exposes
   only a stream on the protocol request). Request InputStreams are never consumed
   for diagnostics; if no Data body is available, the request-body field is omitted.
-- JSON credential fields are redacted recursively, including non-string values.
+- With default redaction, JSON credential fields are redacted recursively,
+  including password-prefixed keys and non-string values.
   Common auth/cookie/key headers are redacted independently of body flags.
-  Queries, fragments and URL credentials are always removed. Error logs retain
+  Queries, fragments and URL credentials are removed. Error logs retain
   only a numeric code, never localizedDescription or userInfo.
 - Header count/value length, URL length and error length respect configured
   limits with hard ceilings of 50/500/2,000/1,000. Negative limits become zero.
@@ -115,7 +119,26 @@ copied rather than replaced with default shared stores.
   claim to measure framing/compression overhead or captured sample length.
 - Logs use the existing bounded 750-entry report history and unchanged wire fields.
 
-Redaction is best effort, not a personal-data detector. Arbitrary text, custom
+Redaction is controlled independently from field capture. Advanced integrators
+can set `redactSensitiveData: false` to retain captured URLs, header values,
+bodies and localized transport errors without SDK credential redaction:
+
+```swift
+var capture = NetworkLoggingConfig(
+  logHeaders: true,
+  logRequestBody: true,
+  logResponseBody: true,
+  redactSensitiveData: false
+)
+```
+
+This deliberately exposes URL credentials, query strings, fragments,
+Authorization/Cookie values, password/token fields and potentially personal data.
+Bounds and capture flags still apply, but the SDK provides no secret protection.
+Use only for controlled diagnostics with appropriate disclosure, access controls
+and retention; never enable it merely to troubleshoot production customer traffic.
+
+When enabled, redaction is best effort, not a personal-data detector. Arbitrary text, custom
 header values and paths can contain private content. Audit sample reports and
 privacy disclosures before enabling any payload capture. Do not use captures
 for regulated/sensitive endpoints solely on the strength of this sanitizer.
@@ -163,7 +186,9 @@ ZeroBugsReporter.logNetworkRequest(
 Use values from the app's completed task/transport, not guessed body sizes.
 The supplied sizes and duration are preserved even with no payloads. Manual
 body logging also requires explicit flags in 0.2.1. Disabled fields are stripped
-and enabled fields are sanitized/bounded synchronously before asynchronous storage;
-the storage queue never retains the caller's raw request/response payloads.
+and enabled fields are processed/bounded synchronously before asynchronous storage;
+the storage queue never retains the caller's original request/response `Data`
+buffers. When redaction is disabled, the processed string values may still contain
+all captured content.
 The SDK cannot undo sensitive
 data the caller read before invoking it; omit that data at the source.
