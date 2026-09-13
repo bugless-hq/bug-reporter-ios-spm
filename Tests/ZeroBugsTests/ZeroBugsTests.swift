@@ -142,7 +142,9 @@ struct ZeroBugsTests {
     let controller = SheetViewController(prefillImage: nil, onSubmit: { _, _ in },
       presentationHaptic: { haptics += 1 })
     controller.loadViewIfNeeded()
+    controller.viewWillAppear(false)
     controller.viewDidAppear(false)
+    controller.viewWillAppear(false)
     controller.viewDidAppear(false)
     #expect(haptics == 1)
   }

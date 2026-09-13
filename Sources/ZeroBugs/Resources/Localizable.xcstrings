@@ -1,6 +1,15 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "submission.success.understood" : {
+      "comment" : "Acknowledges successful report submission and dismisses the sheet.",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Understood" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Entendido" } },
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Entès" } },
+        "uk" : { "stringUnit" : { "state" : "translated", "value" : "Зрозуміло" } }
+      }
+    },
     "submission.success.title" : {
       "localizations" : {
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Report submitted" } },
@@ -11,10 +20,10 @@
     },
     "submission.success.subtitle" : {
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Thanks for helping us improve. We’ll get back to you if we need more information." } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Gracias por ayudarnos a mejorar. Nos pondremos en contacto contigo si necesitamos más información." } },
-        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Gràcies per ajudar-nos a millorar. Ens posarem en contacte amb tu si necessitem més informació." } },
-        "uk" : { "stringUnit" : { "state" : "translated", "value" : "Дякуємо, що допомагаєте нам ставати кращими. Ми зв’яжемося з вами, якщо нам знадобиться додаткова інформація." } }
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Thanks for your report. We’ll stay in touch." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Gracias por tu informe. Seguiremos en contacto." } },
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Gràcies pel teu informe. Seguirem en contacte." } },
+        "uk" : { "stringUnit" : { "state" : "translated", "value" : "Дякуємо за ваш звіт. Залишатимемося на зв’язку." } }
       }
     },
     "common.close" : {

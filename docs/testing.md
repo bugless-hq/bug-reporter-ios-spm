@@ -56,9 +56,14 @@ Success tests cover the non-dismissal result, failure behavior, localized copy,
 custom title/subtitle, and one opening haptic per controller. A simulator render
 check hosts the success state in a 390 × 844 window and verifies content height
 is compact. Before release, manually send a report with the keyboard visible,
-verify the animated large-to-compact transition, Close and swipe dismissal,
+verify the animated large-to-compact transition, Understood and swipe dismissal,
 long translations, accessibility text sizes, and repeated presentations. Check
-the soft opening haptic on a physical device; Simulator cannot reproduce it.
+the rigid opening haptic on a physical device; Simulator cannot reproduce it.
+
+The success action uses a semibold “Understood” label and accent-tinted
+`glassProminent` on iOS 26 (`borderedProminent` on earlier versions). The default
+subtitle is “Thanks for your report. We’ll stay in touch.” Both are translated
+into English, Spanish, Catalan, and Ukrainian.
 =======
 ## Automatic log capture checks
 

@@ -3,6 +3,13 @@ import UIKit
 import Testing
 @testable import ZeroBugs
 
+  @Test(arguments: zip(["en", "es", "ca", "uk"], ["Understood", "Entendido", "Entès", "Зрозуміло"]))
+  func acknowledgementIsLocalized(language: String, expected: String) throws {
+    let path = try #require(Bundle.module.path(forResource: language, ofType: "lproj"))
+    let bundle = try #require(Bundle(path: path))
+    #expect(bundle.localizedString(forKey: "submission.success.understood", value: nil, table: nil) == expected)
+  }
+
 @MainActor
 struct SuccessSheetTests {
   @Test func successContentMeasuresCompact() async {

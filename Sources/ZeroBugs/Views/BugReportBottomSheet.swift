@@ -169,7 +169,7 @@ struct BugReportBottomSheet: View {
   }
 
   private var successView: some View {
-    ScrollView {
+    ZStack {
       VStack(spacing: 16) {
         Image(systemName: "checkmark.circle.fill")
           .font(.system(size: 76, weight: .regular))
@@ -181,14 +181,15 @@ struct BugReportBottomSheet: View {
         Text(successSubtitle)
           .font(.body)
           .foregroundStyle(.secondary)
-        Button(ZeroBugsStrings.value("common.close")) { dismiss() }
-          .buttonStyle(.borderedProminent)
+        successButton
           .controlSize(.large)
           .padding(.top, 8)
+          .frame(maxWidth: .infinity)
       }
       .multilineTextAlignment(.center)
-      .frame(maxWidth: .infinity)
-      .padding(28)
+      .padding(.horizontal, 20)
+      .padding(.top, 24)
+      .padding(.bottom, 24)
       .background(GeometryReader { geometry in
         Color.clear.preference(key: SuccessHeightPreferenceKey.self, value: geometry.size.height)
       })
@@ -200,6 +201,24 @@ struct BugReportBottomSheet: View {
     .onAppear {
       UIAccessibility.post(notification: .screenChanged, argument: successTitle)
     }
+  }
+
+  @ViewBuilder
+  private var successButton: some View {
+    if #available(iOS 26.0, *) {
+      successActionButton.buttonStyle(.glassProminent)
+    } else {
+      successActionButton.buttonStyle(.borderedProminent)
+    }
+  }
+
+  private var successActionButton: some View {
+    Button(action: { dismiss() }) {
+      Text(ZeroBugsStrings.value("submission.success.understood"))
+        .font(.body.weight(.semibold))
+        .foregroundStyle(Color.bgDefault)
+    }
+    .tint(accentColor)
   }
 
   @ViewBuilder
