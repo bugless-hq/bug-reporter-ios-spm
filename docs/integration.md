@@ -186,7 +186,7 @@ ZeroBugsReporter.set(gatherAttachmentsBlock: {
 })
 ```
 
-For the hosted pilot, return no more than three text or JSON attachments and
+For the hosted service, return no more than three text or JSON attachments and
 keep the complete multipart request below 20 MB. Generate diagnostics in
 memory, omit secrets, and avoid files the user did not reasonably expect to
 share. The current client omits the attachment collection if its combined size
@@ -197,8 +197,6 @@ exceeds 15 MB.
 See [network capture and privacy](network-capture.md) for the recommended
 metadata-only URLSession delegate, optional foreground interception, manual
 entries, capture flags, byte-count semantics, redaction and explicit limitations.
-The 0.2.1 candidate fixes streaming/cancellation and makes bodies opt-in; these
-fixes are not present in 0.2.0. Keep app-owned metrics logging on that release.
 
 ## Data included in a report
 

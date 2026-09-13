@@ -1,7 +1,5 @@
-# Network capture and privacy (0.2.1 candidate)
+# Network capture and privacy
 
-These APIs/fixes are in PR #2, not in the published 0.2.0 tag. Until the patch is
-released, keep the SnapMyTCG-style app-owned metrics/manual logging workaround.
 Token-only SDK initialization does not intercept networking.
 
 ## Recommended: native metadata-only logging
@@ -163,7 +161,7 @@ Session-local protocol identity requires one dynamically allocated Objective-C
 class and immutable configuration snapshot per enable call. These live until
 process exit (including references to configured stores). Configure a small
 number of long-lived sessions once, **never per request**. Disabling removes the
-protocol only from the supplied configuration for future sessions; invalidate
+protocol only from the supplied configuration for subsequently created sessions; invalidate
 already-created sessions yourself. Reconfiguring creates a new identity and
 does not mutate sessions already in use.
 
@@ -185,7 +183,7 @@ ZeroBugsReporter.logNetworkRequest(
 
 Use values from the app's completed task/transport, not guessed body sizes.
 The supplied sizes and duration are preserved even with no payloads. Manual
-body logging also requires explicit flags in 0.2.1. Disabled fields are stripped
+body logging also requires explicit flags. Disabled fields are stripped
 and enabled fields are processed/bounded synchronously before asynchronous storage;
 the storage queue never retains the caller's original request/response `Data`
 buffers. When redaction is disabled, the processed string values may still contain

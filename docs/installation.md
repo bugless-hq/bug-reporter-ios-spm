@@ -17,7 +17,7 @@
    https://github.com/0bugs-hq/bug-reporter-ios-spm
    ```
 
-4. Choose **Exact Version** and enter `0.2.0` (latest published).
+4. Choose **Exact Version** and enter `0.2.1`.
 5. Select the `ZeroBugs` product and add it to the application target that owns
    the app lifecycle.
 6. Confirm `import ZeroBugs` builds in that target.
@@ -29,7 +29,7 @@ can clone the private repository; do not use a developer's broad personal token.
 
 ## Add the package in Package.swift
 
-For the private pilot:
+For a `Package.swift` dependency:
 
 ```swift
 // swift-tools-version: 6.1
@@ -44,7 +44,7 @@ let package = Package(
   dependencies: [
     .package(
       url: "https://github.com/0bugs-hq/bug-reporter-ios-spm.git",
-      exact: "0.2.0"
+      exact: "0.2.1"
     )
   ],
   targets: [
@@ -67,20 +67,17 @@ accept compatible patch releases may use an up-to-next-minor rule:
 ```swift
 .package(
   url: "https://github.com/0bugs-hq/bug-reporter-ios-spm.git",
-  .upToNextMinor(from: "0.2.0")
+  .upToNextMinor(from: "0.2.1")
 )
 ```
 
-Pin pilot acceptance to an exact released version so evidence maps to one SDK
-commit. Network-capture fixes are prepared for **0.2.1 (not yet released)**;
-see the [release checklist](releases/0.2.1.md). Do not reference an unpublished
-tag. For pre-release testing only, select PR #2's exact reviewed commit in
-Xcode or use `.package(url: "...", revision: "<PR commit SHA>")`.
+Pin production applications to a tagged release so builds map to an immutable
+SDK commit. To test a specific revision, use
+`.package(url: "...", revision: "<commit-sha>")`.
 
 Token-only initialization does not enable network or automatic console capture.
-Before enabling diagnostics, choose the [metadata-only network integration](network-capture.md).
-Keep the app-owned metrics workaround when using 0.2.0; its interceptor buffers
-streams and does not reliably honor capture flags.
+Before enabling diagnostics, choose the
+[metadata-only network integration](network-capture.md).
 
 ## Configure the SDK
 

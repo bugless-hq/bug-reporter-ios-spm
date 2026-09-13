@@ -37,7 +37,7 @@ own UI.
    https://github.com/0bugs-hq/bug-reporter-ios-spm
    ```
 
-4. Select **Exact Version** and enter `0.2.0` (latest published release).
+4. Select **Exact Version** and enter `0.2.1`.
 5. Add the `ZeroBugs` product to your application target.
 
 ### Package.swift
@@ -46,7 +46,7 @@ own UI.
 dependencies: [
   .package(
     url: "https://github.com/0bugs-hq/bug-reporter-ios-spm.git",
-    exact: "0.2.0"
+    exact: "0.2.1"
   )
 ],
 targets: [
@@ -62,7 +62,7 @@ targets: [
 ]
 ```
 
-The pilot repository is private. See the
+If the repository is private, your GitHub account needs access. See the
 [installation guide](docs/installation.md) for repository authentication,
 SDK-token configuration, and integration verification.
 
@@ -156,12 +156,7 @@ for your 0bugs tenant.
 
 ## Network capture
 
-The fixes below are prepared for **0.2.1, not yet tagged**. Do not use the
-0.2.0 interceptor for SSE/streaming or privacy-sensitive traffic. Until the
-patch is released, keep app-owned URLSession metrics/manual logging.
-See [patch release notes](docs/releases/0.2.1.md).
-
-For the patch, prefer the metadata-only delegate: it leaves native streaming,
+Prefer the metadata-only delegate: it leaves native streaming,
 cancellation, cookies, caching and authentication intact and never reads
 headers or bodies. With default redaction it removes URL credentials, query
 strings and fragments.

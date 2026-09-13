@@ -6,8 +6,8 @@
   `https://github.com/0bugs-hq/bug-reporter-ios-spm`.
 - If the repository is private, sign into an authorized GitHub account under
   **Xcode > Settings > Accounts**.
-- During the pilot, select the exact `0.2.0` version (latest published).
-- Confirm the authorized GitHub account can see the private `0.2.0` tag.
+- Select an immutable tagged release rather than a moving branch.
+- Confirm the authorized GitHub account can see the selected tag.
 - In CI, use a repository-scoped read-only credential or GitHub App.
 - Reset package caches only after checking access and the dependency rule.
 
@@ -57,9 +57,7 @@
 ## Logs are missing
 
 - Add application entries with `ZeroBugsReporter.log` before opening the form.
-- For 0.2.0, avoid the interceptor for streaming and privacy-sensitive traffic.
-  Keep app-owned session metrics logging until the 0.2.1 patch is released.
-- In the patch, prefer the [metadata-only delegate](network-capture.md). If using
+- Prefer the [metadata-only delegate](network-capture.md). If using
   the limited interceptor, configure it before constructing the URLSession.
 - Ensure the request does not match an excluded domain or path.
 - Localhost traffic and 0bugs ingestion traffic are intentionally excluded from
@@ -70,7 +68,7 @@
 
 - Keep screenshots below 5 MB each.
 - Use no more than three screenshots and three text or JSON attachments for the
-  hosted pilot.
+  hosted service.
 - Keep the complete request below 20 MB.
 - Prefer `.txt` and `.json` diagnostics and avoid archives or executable data.
 

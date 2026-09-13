@@ -16,7 +16,7 @@ This project owns the ZeroBugs Swift Package SDK.
 | Captured logs, screenshots, attachments, or customer data | `docs/integration.md` and `../../docs/agents/tenancy-security.md` |
 | Tests or a behavioral change | `docs/testing.md` |
 | A version, tag, dependency rule, push, or package release | `docs/releasing.md` and `../../docs/agents/release-coordination.md` |
-| Pilot acceptance or a physical-device report | `../../docs/roadmap/oli-pilot/ios-sdk.md` and `../../docs/agents/task-handoff.md` |
+| A physical-device report | `../../docs/agents/task-handoff.md` |
 
 ## Ownership
 
