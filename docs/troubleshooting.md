@@ -6,8 +6,8 @@
   `https://github.com/0bugs-hq/bug-reporter-ios-spm`.
 - If the repository is private, sign into an authorized GitHub account under
   **Xcode > Settings > Accounts**.
-- During the pilot, select the exact `0.1.0` version.
-- Confirm the authorized GitHub account can see the private `0.1.0` tag.
+- Select the exact `0.2.1` version.
+- Confirm the authorized GitHub account can see the private `0.2.1` tag.
 - In CI, use a repository-scoped read-only credential or GitHub App.
 - Reset package caches only after checking access and the dependency rule.
 

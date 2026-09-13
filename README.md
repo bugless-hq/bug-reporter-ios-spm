@@ -37,7 +37,7 @@ own UI.
    https://github.com/0bugs-hq/bug-reporter-ios-spm
    ```
 
-4. Select **Exact Version** and enter `0.1.0`.
+4. Select **Exact Version** and enter `0.2.1`.
 5. Add the `ZeroBugs` product to your application target.
 
 ### Package.swift
@@ -46,7 +46,7 @@ own UI.
 dependencies: [
   .package(
     url: "https://github.com/0bugs-hq/bug-reporter-ios-spm.git",
-    exact: "0.1.0"
+    exact: "0.2.0"
   )
 ],
 targets: [

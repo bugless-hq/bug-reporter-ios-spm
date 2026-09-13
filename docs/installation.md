@@ -17,7 +17,7 @@
    https://github.com/0bugs-hq/bug-reporter-ios-spm
    ```
 
-4. Choose **Exact Version** and enter `0.1.0`.
+4. Choose **Exact Version** and enter `0.2.1`.
 5. Select the `ZeroBugs` product and add it to the application target that owns
    the app lifecycle.
 6. Confirm `import ZeroBugs` builds in that target.
@@ -44,7 +44,7 @@ let package = Package(
   dependencies: [
     .package(
       url: "https://github.com/0bugs-hq/bug-reporter-ios-spm.git",
-      exact: "0.1.0"
+      exact: "0.2.1"
     )
   ],
   targets: [
@@ -62,16 +62,16 @@ let package = Package(
 ```
 
 Do not ship an app against a moving branch. Applications that intentionally
-accept compatible patch releases may use an up-to-next-major rule:
+accept compatible patch releases may use an up-to-next-minor rule:
 
 ```swift
 .package(
   url: "https://github.com/0bugs-hq/bug-reporter-ios-spm.git",
-  from: "0.1.0"
+  .upToNextMinor(from: "0.2.1")
 )
 ```
 
-The Oli pilot uses the exact `0.1.0` version so its acceptance evidence maps to
+The Oli pilot uses the exact `0.2.1` version so its acceptance evidence maps to
 one SDK commit.
 
 ## Configure the SDK
