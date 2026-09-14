@@ -27,6 +27,8 @@ comment that reflects current behavior.
 Tests for a release must cover:
 
 - Multipart field names and report-type wire values
+- Optional/blank email submission, supplied-email validation, clearing the email
+  prefill on logout, and handles appearing only in custom attributes
 - SDK-token request header and SDK-managed hosted endpoint
 - Screenshot filename, MIME type, and binary multipart inclusion
 - Header, URL query, and body redaction, including the 0bugs SDK token
@@ -43,6 +45,11 @@ pure state reducers. Do not contact external services in package tests.
 Network transport behavior uses a controllable loopback-only HTTP server.
 Device UI behavior remains a manual acceptance gate and belongs in the release
 handoff.
+
+In a host app, verify restored login and sign-in prefill the report email,
+editing or clearing it remains possible, and logout clears the next report's
+prefill. Send an email-free report only against an API with the optional-email
+migration.
 
 For report-sheet layout changes, open the content-sized type selector, select a
 report type, and verify the form fills the large sheet before and after showing

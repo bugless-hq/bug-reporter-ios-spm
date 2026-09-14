@@ -13,6 +13,7 @@ public class ZeroBugsReporter {
     string: "https://zerobugs-api-production.up.railway.app/api/reports"
   )!
   private static let configurationStore = ReporterConfigurationStore()
+  static let reporterEmailStore = ReporterEmailStore()
 
   private init() {}
 
@@ -21,11 +22,9 @@ public class ZeroBugsReporter {
     configurationStore.set(sdkToken: sdkToken)
   }
 
-  /// Sets the reporter's email address for future reports.
-  public static func set(userEmail: String) {
-    Task {
-      await MetadataStorageActor.shared.set(userEmail: userEmail)
-    }
+  /// Prefills future report forms, or clears the email when passed nil.
+  public static func set(userEmail: String?) {
+    reporterEmailStore.set(userEmail)
   }
 
   /// Sets or removes a custom reporter attribute.
@@ -51,6 +50,7 @@ public class ZeroBugsReporter {
 
   /// Clears stored reporter metadata and callbacks.
   public static func reset() {
+    reporterEmailStore.set(nil)
     Task {
       await MetadataStorageActor.shared.reset()
     }
@@ -60,13 +60,6 @@ public class ZeroBugsReporter {
   public static func set(userId: Int) {
     Task {
       await MetadataStorageActor.shared.set(userId: userId)
-    }
-  }
-
-  /// Sets the reporter's display name for future reports.
-  public static func set(username: String) {
-    Task {
-      await MetadataStorageActor.shared.set(username: username)
     }
   }
 
@@ -166,7 +159,7 @@ public class ZeroBugsReporter {
       )
 
       let formController = SheetViewController(
-        prefillEmail: await MetadataStorageActor.shared.userEmail,
+        prefillEmail: reporterEmailStore.current,
         prefillImage: initialScreenshot
       ) {
         values, formCompletion in
@@ -179,8 +172,7 @@ public class ZeroBugsReporter {
             screenshots: values.images.compactMap { $0.jpegData(compressionQuality: 0.8) },
             attachments: attachments,
             userId: await MetadataStorageActor.shared.userId,
-            userHandle: await MetadataStorageActor.shared.userName,
-            userEmail: values.email.isEmpty ? nil : values.email,
+            userEmail: ReportEmail.normalized(values.email),
             userCountry: await MetadataStorageActor.shared.userCountry,
             userAttributes: await MetadataStorageActor.shared.userAttributes
           )
@@ -349,5 +341,22 @@ private final class ReporterConfigurationStore: @unchecked Sendable {
     lock.lock()
     defer { lock.unlock() }
     configuration = ReporterConfiguration(sdkToken: sdkToken)
+  }
+}
+
+final class ReporterEmailStore: @unchecked Sendable {
+  private let lock = NSLock()
+  private var email: String?
+
+  var current: String? {
+    lock.lock()
+    defer { lock.unlock() }
+    return email
+  }
+
+  func set(_ email: String?) {
+    lock.lock()
+    defer { lock.unlock() }
+    self.email = ReportEmail.normalized(email)
   }
 }

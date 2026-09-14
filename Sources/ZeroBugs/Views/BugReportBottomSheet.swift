@@ -119,7 +119,7 @@ struct BugReportBottomSheet: View {
             heightUpdateCallback(height, useFullScreen)
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
               guard currentStep == .reportForm else { return }
-              focusedField = email.isEmpty ? .email : .description
+              focusedField = .description
             }
           }
         }
@@ -457,7 +457,7 @@ struct BugReportBottomSheet: View {
   private var canSubmit: Bool {
     !description.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
       && submissionState != .submitting
-      && email.isValidEmail
+      && ReportEmail.isValid(email)
   }
 
   private var titleForReportType: String {
@@ -631,10 +631,3 @@ struct CustomTextEditor: UIViewRepresentable {
 //    onSubmit: { _, _ in }
 //  )
 //}
-extension String {
-  var isValidEmail: Bool {
-    let emailRegEx = "[A-Z0-9a-z._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}"
-    let emailTest = NSPredicate(format: "SELF MATCHES %@", emailRegEx)
-    return emailTest.evaluate(with: self)
-  }
-}
