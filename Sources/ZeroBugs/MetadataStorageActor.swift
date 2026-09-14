@@ -12,7 +12,6 @@ actor MetadataStorageActor {
   static let shared = MetadataStorageActor()
 
   private(set) var userId: Int? = nil
-  private(set) var userEmail: String?
   private(set) var userCountry: String?
   private(set) var userAttributes: [String: String] = [:]
   private(set) var submissionCallback: @Sendable () -> Void = {}
@@ -20,10 +19,6 @@ actor MetadataStorageActor {
 
   func set(userId: Int) {
     self.userId = userId
-  }
-
-  func set(userEmail: String?) {
-    self.userEmail = ReportEmail.normalized(userEmail)
   }
 
   func set(userCountry: String?) {
@@ -45,7 +40,6 @@ actor MetadataStorageActor {
   /// Clears stored reporter identity, attributes, and callbacks.
   public func reset() {
     self.userId = nil
-    self.userEmail = nil
     self.userAttributes = [:]
     self.submissionCallback = {}
   }

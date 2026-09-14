@@ -13,6 +13,7 @@ public class ZeroBugsReporter {
     string: "https://zerobugs-api-production.up.railway.app/api/reports"
   )!
   private static let configurationStore = ReporterConfigurationStore()
+  static let reporterEmailStore = ReporterEmailStore()
 
   private init() {}
 
@@ -23,9 +24,7 @@ public class ZeroBugsReporter {
 
   /// Prefills future report forms, or clears the email when passed nil.
   public static func set(userEmail: String?) {
-    Task {
-      await MetadataStorageActor.shared.set(userEmail: userEmail)
-    }
+    reporterEmailStore.set(userEmail)
   }
 
   /// Sets or removes a custom reporter attribute.
@@ -51,6 +50,7 @@ public class ZeroBugsReporter {
 
   /// Clears stored reporter metadata and callbacks.
   public static func reset() {
+    reporterEmailStore.set(nil)
     Task {
       await MetadataStorageActor.shared.reset()
     }
@@ -159,7 +159,7 @@ public class ZeroBugsReporter {
       )
 
       let formController = SheetViewController(
-        prefillEmail: await MetadataStorageActor.shared.userEmail,
+        prefillEmail: reporterEmailStore.current,
         prefillImage: initialScreenshot
       ) {
         values, formCompletion in
@@ -341,5 +341,22 @@ private final class ReporterConfigurationStore: @unchecked Sendable {
     lock.lock()
     defer { lock.unlock() }
     configuration = ReporterConfiguration(sdkToken: sdkToken)
+  }
+}
+
+final class ReporterEmailStore: @unchecked Sendable {
+  private let lock = NSLock()
+  private var email: String?
+
+  var current: String? {
+    lock.lock()
+    defer { lock.unlock() }
+    return email
+  }
+
+  func set(_ email: String?) {
+    lock.lock()
+    defer { lock.unlock() }
+    self.email = ReportEmail.normalized(email)
   }
 }

@@ -45,11 +45,15 @@ struct ReportEmailTests {
     }
   }
 
-  @Test func emailPrefillCanBeClearedOnLogout() async {
-    let storage = MetadataStorageActor()
-    await storage.set(userEmail: " customer@example.com ")
-    #expect(await storage.userEmail == "customer@example.com")
-    await storage.set(userEmail: nil)
-    #expect(await storage.userEmail == nil)
+  @Test func emailPrefillClearsBeforeThePublicMethodReturns() {
+    ZeroBugsReporter.set(userEmail: " customer@example.com ")
+    #expect(ZeroBugsReporter.reporterEmailStore.current == "customer@example.com")
+
+    ZeroBugsReporter.set(userEmail: nil)
+    #expect(ZeroBugsReporter.reporterEmailStore.current == nil)
+
+    ZeroBugsReporter.set(userEmail: "next@example.com")
+    ZeroBugsReporter.reset()
+    #expect(ZeroBugsReporter.reporterEmailStore.current == nil)
   }
 }
