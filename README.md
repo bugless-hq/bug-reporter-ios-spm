@@ -103,8 +103,8 @@ Button("Send feedback") {
 ```
 
 When the form opens, the SDK captures the current application window. The user
-chooses the report type, enters an email and description, reviews the
-screenshot, and sends the report.
+chooses the report type, optionally enters an email, adds a description, reviews
+the screenshot, and sends the report.
 
 ## Add user context
 
@@ -112,10 +112,14 @@ Set known user data after sign-in so reports are easier to diagnose:
 
 ```swift
 ZeroBugsReporter.set(userId: 42)
-ZeroBugsReporter.set(username: "customer-handle")
+ZeroBugsReporter.setAttribute(key: "user_handle", value: "customer-handle")
 ZeroBugsReporter.set(userEmail: "customer@example.com")
 ZeroBugsReporter.setAttribute(key: "subscription", value: "pro")
 ```
+
+Email is optional and editable in the report form. Pass `nil` to
+`set(userEmail:)` to clear its prefill. Handles are custom attributes, not
+dedicated report properties.
 
 Clear report context and captured logs when the user signs out:
 

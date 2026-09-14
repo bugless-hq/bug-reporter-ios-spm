@@ -115,11 +115,12 @@
       }
     },
     "form.email.placeholder" : {
+      "comment" : "Placeholder indicating that reporter email is optional.",
       "localizations" : {
-        "ca" : { "stringUnit" : { "state" : "translated", "value" : "El teu correu electrònic" } },
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Your email address" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Tu correo electrónico" } },
-        "uk" : { "stringUnit" : { "state" : "translated", "value" : "Ваша електронна адреса" } }
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Correu electrònic (opcional)" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Email address (optional)" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Correo electrónico (opcional)" } },
+        "uk" : { "stringUnit" : { "state" : "translated", "value" : "Електронна адреса (необов’язково)" } }
       }
     },
     "form.email.title" : {

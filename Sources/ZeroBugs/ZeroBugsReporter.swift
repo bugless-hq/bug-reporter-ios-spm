@@ -21,8 +21,8 @@ public class ZeroBugsReporter {
     configurationStore.set(sdkToken: sdkToken)
   }
 
-  /// Sets the reporter's email address for future reports.
-  public static func set(userEmail: String) {
+  /// Prefills future report forms, or clears the email when passed nil.
+  public static func set(userEmail: String?) {
     Task {
       await MetadataStorageActor.shared.set(userEmail: userEmail)
     }
@@ -60,13 +60,6 @@ public class ZeroBugsReporter {
   public static func set(userId: Int) {
     Task {
       await MetadataStorageActor.shared.set(userId: userId)
-    }
-  }
-
-  /// Sets the reporter's display name for future reports.
-  public static func set(username: String) {
-    Task {
-      await MetadataStorageActor.shared.set(username: username)
     }
   }
 
@@ -179,8 +172,7 @@ public class ZeroBugsReporter {
             screenshots: values.images.compactMap { $0.jpegData(compressionQuality: 0.8) },
             attachments: attachments,
             userId: await MetadataStorageActor.shared.userId,
-            userHandle: await MetadataStorageActor.shared.userName,
-            userEmail: values.email.isEmpty ? nil : values.email,
+            userEmail: ReportEmail.normalized(values.email),
             userCountry: await MetadataStorageActor.shared.userCountry,
             userAttributes: await MetadataStorageActor.shared.userAttributes
           )
