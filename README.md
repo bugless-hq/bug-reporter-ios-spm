@@ -16,7 +16,7 @@ own UI.
 - User identity and custom attributes
 - App logs and optional URLSession network capture
 - Async text and JSON attachments
-- English, Spanish, Catalan, and Ukrainian report UI
+- Report UI translated into 20 languages, including Arabic, Hebrew, and Brazilian Portuguese
 - No third-party package dependencies
 
 ## Requirements

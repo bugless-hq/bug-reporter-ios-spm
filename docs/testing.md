@@ -35,8 +35,9 @@ Tests for a release must cover:
 - HTTP failure status/body handling and transport-error normalization
 - Failed submission remaining open and surfacing an error
 - Shake filtering and manual report presentation seams
-- Localization resource availability for English, Spanish, Catalan, and
-  Ukrainian
+- Localization resource availability for all 20 SDK languages and all report
+  sheet keys, regional locale matching, unsupported-language fallback, and
+  locale capture when the report sheet opens
 - Attachment limits and diagnostic-log multipart behavior when those paths
   change
 
@@ -70,7 +71,7 @@ the rigid opening haptic on a physical device; Simulator cannot reproduce it.
 The success action uses a semibold “Understood” label and accent-tinted
 `glassProminent` on iOS 26 (`borderedProminent` on earlier versions). The default
 subtitle is “Thanks for your report. We’ll stay in touch.” Both are translated
-into English, Spanish, Catalan, and Ukrainian.
+into all 20 SDK languages.
 
 Success height reporting uses the measured content geometry's appearance and
 size-change callbacks rather than an ancestor preference listener. Keep the
@@ -116,6 +117,10 @@ both a current and older installed simulator when changing network interception.
 Simulator evidence does not verify device TLS/client-certificate setups, background
 restoration or every other SDK's interceptor: those integrations must use the native
 metadata path and receive app-specific validation.
+
+The success action is full-width with a semibold title, using the host accent
+color and `glassProminent` on iOS 26 (`borderedProminent` on earlier systems).
+The form's separate close icon remains unchanged.
 
 ## Contract changes
 

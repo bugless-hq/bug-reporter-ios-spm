@@ -1,198 +1,1830 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "submission.success.understood" : {
-      "comment" : "Acknowledges successful report submission and dismisses the sheet.",
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Understood" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Entendido" } },
-        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Entès" } },
-        "uk" : { "stringUnit" : { "state" : "translated", "value" : "Зрозуміло" } }
-      }
-    },
-    "submission.success.title" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Report submitted" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Informe enviado" } },
-        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Informe enviat" } },
-        "uk" : { "stringUnit" : { "state" : "translated", "value" : "Звіт надіслано" } }
-      }
-    },
-    "submission.success.subtitle" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Thanks for your report. We’ll stay in touch." } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Gracias por tu informe. Seguiremos en contacto." } },
-        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Gràcies pel teu informe. Seguirem en contacte." } },
-        "uk" : { "stringUnit" : { "state" : "translated", "value" : "Дякуємо за ваш звіт. Залишатимемося на зв’язку." } }
-      }
-    },
     "common.close" : {
       "localizations" : {
-        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Tanca" } },
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Close" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Cerrar" } },
-        "uk" : { "stringUnit" : { "state" : "translated", "value" : "Закрити" } }
+        "ar" : {
+          "stringUnit" : { "state" : "translated", "value" : "إغلاق" }
+        },
+        "he" : {
+          "stringUnit" : { "state" : "translated", "value" : "סגירה" }
+        },
+        "nl" : {
+          "stringUnit" : { "state" : "translated", "value" : "Sluiten" }
+        },
+        "fr" : {
+          "stringUnit" : { "state" : "translated", "value" : "Fermer" }
+        },
+        "de" : {
+          "stringUnit" : { "state" : "translated", "value" : "Schließen" }
+        },
+        "it" : {
+          "stringUnit" : { "state" : "translated", "value" : "Chiudi" }
+        },
+        "ja" : {
+          "stringUnit" : { "state" : "translated", "value" : "閉じる" }
+        },
+        "ko" : {
+          "stringUnit" : { "state" : "translated", "value" : "닫기" }
+        },
+        "pl" : {
+          "stringUnit" : { "state" : "translated", "value" : "Zamknij" }
+        },
+        "pt" : {
+          "stringUnit" : { "state" : "translated", "value" : "Fechar" }
+        },
+        "pt-BR" : {
+          "stringUnit" : { "state" : "translated", "value" : "Fechar" }
+        },
+        "ro" : {
+          "stringUnit" : { "state" : "translated", "value" : "Închide" }
+        },
+        "ru" : {
+          "stringUnit" : { "state" : "translated", "value" : "Закрыть" }
+        },
+        "th" : {
+          "stringUnit" : { "state" : "translated", "value" : "ปิด" }
+        },
+        "tr" : {
+          "stringUnit" : { "state" : "translated", "value" : "Kapat" }
+        },
+        "vi" : {
+          "stringUnit" : { "state" : "translated", "value" : "Đóng" }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tanca"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerrar"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Закрити"
+          }
+        }
       }
     },
     "common.ok" : {
       "localizations" : {
-        "ca" : { "stringUnit" : { "state" : "translated", "value" : "D’acord" } },
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "OK" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Aceptar" } },
-        "uk" : { "stringUnit" : { "state" : "translated", "value" : "Гаразд" } }
+        "ar" : {
+          "stringUnit" : { "state" : "translated", "value" : "حسنًا" }
+        },
+        "he" : {
+          "stringUnit" : { "state" : "translated", "value" : "אישור" }
+        },
+        "nl" : {
+          "stringUnit" : { "state" : "translated", "value" : "OK" }
+        },
+        "fr" : {
+          "stringUnit" : { "state" : "translated", "value" : "OK" }
+        },
+        "de" : {
+          "stringUnit" : { "state" : "translated", "value" : "OK" }
+        },
+        "it" : {
+          "stringUnit" : { "state" : "translated", "value" : "OK" }
+        },
+        "ja" : {
+          "stringUnit" : { "state" : "translated", "value" : "OK" }
+        },
+        "ko" : {
+          "stringUnit" : { "state" : "translated", "value" : "확인" }
+        },
+        "pl" : {
+          "stringUnit" : { "state" : "translated", "value" : "OK" }
+        },
+        "pt" : {
+          "stringUnit" : { "state" : "translated", "value" : "OK" }
+        },
+        "pt-BR" : {
+          "stringUnit" : { "state" : "translated", "value" : "OK" }
+        },
+        "ro" : {
+          "stringUnit" : { "state" : "translated", "value" : "OK" }
+        },
+        "ru" : {
+          "stringUnit" : { "state" : "translated", "value" : "ОК" }
+        },
+        "th" : {
+          "stringUnit" : { "state" : "translated", "value" : "ตกลง" }
+        },
+        "tr" : {
+          "stringUnit" : { "state" : "translated", "value" : "Tamam" }
+        },
+        "vi" : {
+          "stringUnit" : { "state" : "translated", "value" : "OK" }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "D’acord"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aceptar"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Гаразд"
+          }
+        }
       }
     },
     "common.send" : {
       "localizations" : {
-        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Envia" } },
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Send" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Enviar" } },
-        "uk" : { "stringUnit" : { "state" : "translated", "value" : "Надіслати" } }
+        "ar" : {
+          "stringUnit" : { "state" : "translated", "value" : "إرسال" }
+        },
+        "he" : {
+          "stringUnit" : { "state" : "translated", "value" : "שליחה" }
+        },
+        "nl" : {
+          "stringUnit" : { "state" : "translated", "value" : "Verzenden" }
+        },
+        "fr" : {
+          "stringUnit" : { "state" : "translated", "value" : "Envoyer" }
+        },
+        "de" : {
+          "stringUnit" : { "state" : "translated", "value" : "Senden" }
+        },
+        "it" : {
+          "stringUnit" : { "state" : "translated", "value" : "Invia" }
+        },
+        "ja" : {
+          "stringUnit" : { "state" : "translated", "value" : "送信" }
+        },
+        "ko" : {
+          "stringUnit" : { "state" : "translated", "value" : "보내기" }
+        },
+        "pl" : {
+          "stringUnit" : { "state" : "translated", "value" : "Wyślij" }
+        },
+        "pt" : {
+          "stringUnit" : { "state" : "translated", "value" : "Enviar" }
+        },
+        "pt-BR" : {
+          "stringUnit" : { "state" : "translated", "value" : "Enviar" }
+        },
+        "ro" : {
+          "stringUnit" : { "state" : "translated", "value" : "Trimite" }
+        },
+        "ru" : {
+          "stringUnit" : { "state" : "translated", "value" : "Отправить" }
+        },
+        "th" : {
+          "stringUnit" : { "state" : "translated", "value" : "ส่ง" }
+        },
+        "tr" : {
+          "stringUnit" : { "state" : "translated", "value" : "Gönder" }
+        },
+        "vi" : {
+          "stringUnit" : { "state" : "translated", "value" : "Gửi" }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Envia"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviar"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Надіслати"
+          }
+        }
       }
     },
     "error.encoding" : {
       "localizations" : {
-        "ca" : { "stringUnit" : { "state" : "translated", "value" : "No s’han pogut preparar les dades: %@" } },
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Could not prepare the data: %@" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "No se pudieron preparar los datos: %@" } },
-        "uk" : { "stringUnit" : { "state" : "translated", "value" : "Не вдалося підготувати дані: %@" } }
+        "ar" : {
+          "stringUnit" : { "state" : "translated", "value" : "تعذّر تجهيز البيانات: %@" }
+        },
+        "he" : {
+          "stringUnit" : { "state" : "translated", "value" : "לא ניתן להכין את הנתונים: %@" }
+        },
+        "nl" : {
+          "stringUnit" : { "state" : "translated", "value" : "Kan de gegevens niet voorbereiden: %@" }
+        },
+        "fr" : {
+          "stringUnit" : { "state" : "translated", "value" : "Impossible de préparer les données : %@" }
+        },
+        "de" : {
+          "stringUnit" : { "state" : "translated", "value" : "Die Daten konnten nicht vorbereitet werden: %@" }
+        },
+        "it" : {
+          "stringUnit" : { "state" : "translated", "value" : "Impossibile preparare i dati: %@" }
+        },
+        "ja" : {
+          "stringUnit" : { "state" : "translated", "value" : "データを準備できませんでした：%@" }
+        },
+        "ko" : {
+          "stringUnit" : { "state" : "translated", "value" : "데이터를 준비하지 못했습니다: %@" }
+        },
+        "pl" : {
+          "stringUnit" : { "state" : "translated", "value" : "Nie można przygotować danych: %@" }
+        },
+        "pt" : {
+          "stringUnit" : { "state" : "translated", "value" : "Não foi possível preparar os dados: %@" }
+        },
+        "pt-BR" : {
+          "stringUnit" : { "state" : "translated", "value" : "Não foi possível preparar os dados: %@" }
+        },
+        "ro" : {
+          "stringUnit" : { "state" : "translated", "value" : "Nu s-au putut pregăti datele: %@" }
+        },
+        "ru" : {
+          "stringUnit" : { "state" : "translated", "value" : "Не удалось подготовить данные: %@" }
+        },
+        "th" : {
+          "stringUnit" : { "state" : "translated", "value" : "ไม่สามารถเตรียมข้อมูลได้: %@" }
+        },
+        "tr" : {
+          "stringUnit" : { "state" : "translated", "value" : "Veriler hazırlanamadı: %@" }
+        },
+        "vi" : {
+          "stringUnit" : { "state" : "translated", "value" : "Không thể chuẩn bị dữ liệu: %@" }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No s’han pogut preparar les dades: %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not prepare the data: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudieron preparar los datos: %@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося підготувати дані: %@"
+          }
+        }
       }
     },
     "error.invalid_response" : {
       "localizations" : {
-        "ca" : { "stringUnit" : { "state" : "translated", "value" : "La resposta del servidor no és vàlida." } },
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "The server response was invalid." } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "La respuesta del servidor no era válida." } },
-        "uk" : { "stringUnit" : { "state" : "translated", "value" : "Відповідь сервера недійсна." } }
+        "ar" : {
+          "stringUnit" : { "state" : "translated", "value" : "كانت استجابة الخادم غير صالحة." }
+        },
+        "he" : {
+          "stringUnit" : { "state" : "translated", "value" : "תגובת השרת לא הייתה תקינה." }
+        },
+        "nl" : {
+          "stringUnit" : { "state" : "translated", "value" : "Het antwoord van de server was ongeldig." }
+        },
+        "fr" : {
+          "stringUnit" : { "state" : "translated", "value" : "La réponse du serveur était invalide." }
+        },
+        "de" : {
+          "stringUnit" : { "state" : "translated", "value" : "Die Serverantwort war ungültig." }
+        },
+        "it" : {
+          "stringUnit" : { "state" : "translated", "value" : "La risposta del server non era valida." }
+        },
+        "ja" : {
+          "stringUnit" : { "state" : "translated", "value" : "サーバーからの応答が無効です。" }
+        },
+        "ko" : {
+          "stringUnit" : { "state" : "translated", "value" : "서버 응답이 올바르지 않습니다." }
+        },
+        "pl" : {
+          "stringUnit" : { "state" : "translated", "value" : "Odpowiedź serwera była nieprawidłowa." }
+        },
+        "pt" : {
+          "stringUnit" : { "state" : "translated", "value" : "A resposta do servidor era inválida." }
+        },
+        "pt-BR" : {
+          "stringUnit" : { "state" : "translated", "value" : "A resposta do servidor era inválida." }
+        },
+        "ro" : {
+          "stringUnit" : { "state" : "translated", "value" : "Răspunsul serverului a fost nevalid." }
+        },
+        "ru" : {
+          "stringUnit" : { "state" : "translated", "value" : "Ответ сервера был недействительным." }
+        },
+        "th" : {
+          "stringUnit" : { "state" : "translated", "value" : "การตอบกลับจากเซิร์ฟเวอร์ไม่ถูกต้อง" }
+        },
+        "tr" : {
+          "stringUnit" : { "state" : "translated", "value" : "Sunucu yanıtı geçersizdi." }
+        },
+        "vi" : {
+          "stringUnit" : { "state" : "translated", "value" : "Phản hồi từ máy chủ không hợp lệ." }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La resposta del servidor no és vàlida."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The server response was invalid."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La respuesta del servidor no era válida."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відповідь сервера недійсна."
+          }
+        }
       }
     },
     "error.not_configured" : {
       "localizations" : {
-        "ca" : { "stringUnit" : { "state" : "translated", "value" : "L’enviament d’informes no està configurat per a aquesta aplicació." } },
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Bug reporting is not configured for this app." } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "El envío de informes no está configurado para esta app." } },
-        "uk" : { "stringUnit" : { "state" : "translated", "value" : "Надсилання звітів про помилки не налаштовано для цього застосунку." } }
+        "ar" : {
+          "stringUnit" : { "state" : "translated", "value" : "لم يتم إعداد الإبلاغ عن الأخطاء لهذا التطبيق." }
+        },
+        "he" : {
+          "stringUnit" : { "state" : "translated", "value" : "דיווח על תקלות אינו מוגדר עבור האפליקציה הזו." }
+        },
+        "nl" : {
+          "stringUnit" : { "state" : "translated", "value" : "Bugrapportage is niet ingesteld voor deze app." }
+        },
+        "fr" : {
+          "stringUnit" : { "state" : "translated", "value" : "Le signalement de bugs n’est pas configuré pour cette application." }
+        },
+        "de" : {
+          "stringUnit" : { "state" : "translated", "value" : "Das Melden von Problemen ist für diese App nicht eingerichtet." }
+        },
+        "it" : {
+          "stringUnit" : { "state" : "translated", "value" : "La segnalazione dei problemi non è configurata per questa app." }
+        },
+        "ja" : {
+          "stringUnit" : { "state" : "translated", "value" : "このアプリでは不具合報告が設定されていません。" }
+        },
+        "ko" : {
+          "stringUnit" : { "state" : "translated", "value" : "이 앱에는 오류 신고가 설정되어 있지 않습니다." }
+        },
+        "pl" : {
+          "stringUnit" : { "state" : "translated", "value" : "Zgłaszanie błędów nie jest skonfigurowane dla tej aplikacji." }
+        },
+        "pt" : {
+          "stringUnit" : { "state" : "translated", "value" : "A comunicação de erros não está configurada para esta aplicação." }
+        },
+        "pt-BR" : {
+          "stringUnit" : { "state" : "translated", "value" : "O envio de relatórios de erros não está configurado para este aplicativo." }
+        },
+        "ro" : {
+          "stringUnit" : { "state" : "translated", "value" : "Raportarea erorilor nu este configurată pentru această aplicație." }
+        },
+        "ru" : {
+          "stringUnit" : { "state" : "translated", "value" : "Отправка сообщений об ошибках не настроена для этого приложения." }
+        },
+        "th" : {
+          "stringUnit" : { "state" : "translated", "value" : "ยังไม่ได้ตั้งค่าการรายงานข้อบกพร่องสำหรับแอปนี้" }
+        },
+        "tr" : {
+          "stringUnit" : { "state" : "translated", "value" : "Bu uygulama için hata bildirimi yapılandırılmamış." }
+        },
+        "vi" : {
+          "stringUnit" : { "state" : "translated", "value" : "Tính năng báo lỗi chưa được cấu hình cho ứng dụng này." }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’enviament d’informes no està configurat per a aquesta aplicació."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bug reporting is not configured for this app."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El envío de informes no está configurado para esta app."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Надсилання звітів про помилки не налаштовано для цього застосунку."
+          }
+        }
       }
     },
     "error.server" : {
       "localizations" : {
-        "ca" : { "stringUnit" : { "state" : "translated", "value" : "El servidor ha retornat l’error %1$d: %2$@" } },
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "The server returned error %1$d: %2$@" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "El servidor devolvió el error %1$d: %2$@" } },
-        "uk" : { "stringUnit" : { "state" : "translated", "value" : "Сервер повернув помилку %1$d: %2$@" } }
+        "ar" : {
+          "stringUnit" : { "state" : "translated", "value" : "أعاد الخادم الخطأ %1$d: %2$@" }
+        },
+        "he" : {
+          "stringUnit" : { "state" : "translated", "value" : "השרת החזיר שגיאה %1$d: %2$@" }
+        },
+        "nl" : {
+          "stringUnit" : { "state" : "translated", "value" : "De server gaf fout %1$d terug: %2$@" }
+        },
+        "fr" : {
+          "stringUnit" : { "state" : "translated", "value" : "Le serveur a renvoyé l’erreur %1$d : %2$@" }
+        },
+        "de" : {
+          "stringUnit" : { "state" : "translated", "value" : "Der Server meldete Fehler %1$d: %2$@" }
+        },
+        "it" : {
+          "stringUnit" : { "state" : "translated", "value" : "Il server ha restituito l’errore %1$d: %2$@" }
+        },
+        "ja" : {
+          "stringUnit" : { "state" : "translated", "value" : "サーバーからエラー %1$d が返されました：%2$@" }
+        },
+        "ko" : {
+          "stringUnit" : { "state" : "translated", "value" : "서버에서 오류 %1$d을(를) 반환했습니다: %2$@" }
+        },
+        "pl" : {
+          "stringUnit" : { "state" : "translated", "value" : "Serwer zwrócił błąd %1$d: %2$@" }
+        },
+        "pt" : {
+          "stringUnit" : { "state" : "translated", "value" : "O servidor devolveu o erro %1$d: %2$@" }
+        },
+        "pt-BR" : {
+          "stringUnit" : { "state" : "translated", "value" : "O servidor retornou o erro %1$d: %2$@" }
+        },
+        "ro" : {
+          "stringUnit" : { "state" : "translated", "value" : "Serverul a returnat eroarea %1$d: %2$@" }
+        },
+        "ru" : {
+          "stringUnit" : { "state" : "translated", "value" : "Сервер вернул ошибку %1$d: %2$@" }
+        },
+        "th" : {
+          "stringUnit" : { "state" : "translated", "value" : "เซิร์ฟเวอร์ส่งข้อผิดพลาด %1$d กลับมา: %2$@" }
+        },
+        "tr" : {
+          "stringUnit" : { "state" : "translated", "value" : "Sunucu %1$d hatasını döndürdü: %2$@" }
+        },
+        "vi" : {
+          "stringUnit" : { "state" : "translated", "value" : "Máy chủ trả về lỗi %1$d: %2$@" }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El servidor ha retornat l’error %1$d: %2$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The server returned error %1$d: %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El servidor devolvió el error %1$d: %2$@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сервер повернув помилку %1$d: %2$@"
+          }
+        }
       }
     },
     "form.description.bug_placeholder" : {
       "localizations" : {
-        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Explica breument el problema o què no funciona." } },
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Briefly explain the issue or what is not working." } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Explica brevemente el problema o qué no funciona." } },
-        "uk" : { "stringUnit" : { "state" : "translated", "value" : "Коротко опишіть проблему або що саме не працює." } }
+        "ar" : {
+          "stringUnit" : { "state" : "translated", "value" : "اشرح بإيجاز المشكلة أو ما لا يعمل." }
+        },
+        "he" : {
+          "stringUnit" : { "state" : "translated", "value" : "תארו בקצרה את הבעיה או מה אינו פועל." }
+        },
+        "nl" : {
+          "stringUnit" : { "state" : "translated", "value" : "Leg kort uit wat er misgaat of niet werkt." }
+        },
+        "fr" : {
+          "stringUnit" : { "state" : "translated", "value" : "Expliquez brièvement le problème ou ce qui ne fonctionne pas." }
+        },
+        "de" : {
+          "stringUnit" : { "state" : "translated", "value" : "Beschreibe kurz das Problem oder was nicht funktioniert." }
+        },
+        "it" : {
+          "stringUnit" : { "state" : "translated", "value" : "Spiega brevemente il problema o cosa non funziona." }
+        },
+        "ja" : {
+          "stringUnit" : { "state" : "translated", "value" : "問題や正常に動作しない箇所を簡潔に説明してください。" }
+        },
+        "ko" : {
+          "stringUnit" : { "state" : "translated", "value" : "문제나 작동하지 않는 부분을 간단히 설명해 주세요." }
+        },
+        "pl" : {
+          "stringUnit" : { "state" : "translated", "value" : "Krótko opisz problem lub to, co nie działa." }
+        },
+        "pt" : {
+          "stringUnit" : { "state" : "translated", "value" : "Explica brevemente o problema ou o que não está a funcionar." }
+        },
+        "pt-BR" : {
+          "stringUnit" : { "state" : "translated", "value" : "Explique brevemente o problema ou o que não está funcionando." }
+        },
+        "ro" : {
+          "stringUnit" : { "state" : "translated", "value" : "Explică pe scurt problema sau ce nu funcționează." }
+        },
+        "ru" : {
+          "stringUnit" : { "state" : "translated", "value" : "Кратко опишите проблему или то, что не работает." }
+        },
+        "th" : {
+          "stringUnit" : { "state" : "translated", "value" : "อธิบายปัญหาหรือส่วนที่ใช้งานไม่ได้โดยสรุป" }
+        },
+        "tr" : {
+          "stringUnit" : { "state" : "translated", "value" : "Sorunu veya çalışmayan özelliği kısaca açıklayın." }
+        },
+        "vi" : {
+          "stringUnit" : { "state" : "translated", "value" : "Mô tả ngắn gọn sự cố hoặc phần không hoạt động." }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Explica breument el problema o què no funciona."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Briefly explain the issue or what is not working."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Explica brevemente el problema o qué no funciona."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Коротко опишіть проблему або що саме не працює."
+          }
+        }
       }
     },
     "form.description.question_placeholder" : {
       "localizations" : {
-        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Escriu aquí la teva pregunta." } },
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Ask your question here." } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Escribe aquí tu pregunta." } },
-        "uk" : { "stringUnit" : { "state" : "translated", "value" : "Поставте запитання тут." } }
+        "ar" : {
+          "stringUnit" : { "state" : "translated", "value" : "اكتب سؤالك هنا." }
+        },
+        "he" : {
+          "stringUnit" : { "state" : "translated", "value" : "כתבו כאן את השאלה שלכם." }
+        },
+        "nl" : {
+          "stringUnit" : { "state" : "translated", "value" : "Stel hier je vraag." }
+        },
+        "fr" : {
+          "stringUnit" : { "state" : "translated", "value" : "Posez votre question ici." }
+        },
+        "de" : {
+          "stringUnit" : { "state" : "translated", "value" : "Stelle hier deine Frage." }
+        },
+        "it" : {
+          "stringUnit" : { "state" : "translated", "value" : "Scrivi qui la tua domanda." }
+        },
+        "ja" : {
+          "stringUnit" : { "state" : "translated", "value" : "ここに質問を入力してください。" }
+        },
+        "ko" : {
+          "stringUnit" : { "state" : "translated", "value" : "여기에 질문을 입력해 주세요." }
+        },
+        "pl" : {
+          "stringUnit" : { "state" : "translated", "value" : "Zadaj tutaj swoje pytanie." }
+        },
+        "pt" : {
+          "stringUnit" : { "state" : "translated", "value" : "Faz a tua pergunta aqui." }
+        },
+        "pt-BR" : {
+          "stringUnit" : { "state" : "translated", "value" : "Faça sua pergunta aqui." }
+        },
+        "ro" : {
+          "stringUnit" : { "state" : "translated", "value" : "Pune întrebarea aici." }
+        },
+        "ru" : {
+          "stringUnit" : { "state" : "translated", "value" : "Задайте свой вопрос здесь." }
+        },
+        "th" : {
+          "stringUnit" : { "state" : "translated", "value" : "พิมพ์คำถามของคุณที่นี่" }
+        },
+        "tr" : {
+          "stringUnit" : { "state" : "translated", "value" : "Sorunuzu buraya yazın." }
+        },
+        "vi" : {
+          "stringUnit" : { "state" : "translated", "value" : "Nhập câu hỏi của bạn tại đây." }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escriu aquí la teva pregunta."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask your question here."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribe aquí tu pregunta."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поставте запитання тут."
+          }
+        }
       }
     },
     "form.description.suggestion_placeholder" : {
       "localizations" : {
-        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Descriu breument una funció que t’agradaria veure a l’aplicació." } },
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Briefly describe a feature you would like to see in the app." } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Describe brevemente una función que te gustaría ver en la app." } },
-        "uk" : { "stringUnit" : { "state" : "translated", "value" : "Коротко опишіть функцію, яку хотіли б бачити в застосунку." } }
+        "ar" : {
+          "stringUnit" : { "state" : "translated", "value" : "صف بإيجاز ميزة تود إضافتها إلى التطبيق." }
+        },
+        "he" : {
+          "stringUnit" : { "state" : "translated", "value" : "תארו בקצרה תכונה שהייתם רוצים לראות באפליקציה." }
+        },
+        "nl" : {
+          "stringUnit" : { "state" : "translated", "value" : "Beschrijf kort welke functie je graag in de app zou zien." }
+        },
+        "fr" : {
+          "stringUnit" : { "state" : "translated", "value" : "Décrivez brièvement une fonctionnalité que vous aimeriez voir dans l’application." }
+        },
+        "de" : {
+          "stringUnit" : { "state" : "translated", "value" : "Beschreibe kurz eine Funktion, die du dir in der App wünschst." }
+        },
+        "it" : {
+          "stringUnit" : { "state" : "translated", "value" : "Descrivi brevemente una funzione che vorresti vedere nell’app." }
+        },
+        "ja" : {
+          "stringUnit" : { "state" : "translated", "value" : "アプリに追加してほしい機能を簡潔に説明してください。" }
+        },
+        "ko" : {
+          "stringUnit" : { "state" : "translated", "value" : "앱에 추가되었으면 하는 기능을 간단히 설명해 주세요." }
+        },
+        "pl" : {
+          "stringUnit" : { "state" : "translated", "value" : "Krótko opisz funkcję, którą chcesz zobaczyć w aplikacji." }
+        },
+        "pt" : {
+          "stringUnit" : { "state" : "translated", "value" : "Descreve brevemente uma funcionalidade que gostarias de ver na aplicação." }
+        },
+        "pt-BR" : {
+          "stringUnit" : { "state" : "translated", "value" : "Descreva brevemente uma funcionalidade que gostaria de ver no aplicativo." }
+        },
+        "ro" : {
+          "stringUnit" : { "state" : "translated", "value" : "Descrie pe scurt o funcție pe care ai dori să o vezi în aplicație." }
+        },
+        "ru" : {
+          "stringUnit" : { "state" : "translated", "value" : "Кратко опишите функцию, которую вы хотели бы видеть в приложении." }
+        },
+        "th" : {
+          "stringUnit" : { "state" : "translated", "value" : "อธิบายฟีเจอร์ที่คุณอยากให้มีในแอปโดยสรุป" }
+        },
+        "tr" : {
+          "stringUnit" : { "state" : "translated", "value" : "Uygulamada görmek istediğiniz bir özelliği kısaca açıklayın." }
+        },
+        "vi" : {
+          "stringUnit" : { "state" : "translated", "value" : "Mô tả ngắn gọn tính năng bạn muốn có trong ứng dụng." }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descriu breument una funció que t’agradaria veure a l’aplicació."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Briefly describe a feature you would like to see in the app."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Describe brevemente una función que te gustaría ver en la app."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Коротко опишіть функцію, яку хотіли б бачити в застосунку."
+          }
+        }
       }
     },
     "form.description.title" : {
       "localizations" : {
-        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Descripció" } },
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Description" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Descripción" } },
-        "uk" : { "stringUnit" : { "state" : "translated", "value" : "Опис" } }
+        "ar" : {
+          "stringUnit" : { "state" : "translated", "value" : "الوصف" }
+        },
+        "he" : {
+          "stringUnit" : { "state" : "translated", "value" : "תיאור" }
+        },
+        "nl" : {
+          "stringUnit" : { "state" : "translated", "value" : "Beschrijving" }
+        },
+        "fr" : {
+          "stringUnit" : { "state" : "translated", "value" : "Description" }
+        },
+        "de" : {
+          "stringUnit" : { "state" : "translated", "value" : "Beschreibung" }
+        },
+        "it" : {
+          "stringUnit" : { "state" : "translated", "value" : "Descrizione" }
+        },
+        "ja" : {
+          "stringUnit" : { "state" : "translated", "value" : "説明" }
+        },
+        "ko" : {
+          "stringUnit" : { "state" : "translated", "value" : "설명" }
+        },
+        "pl" : {
+          "stringUnit" : { "state" : "translated", "value" : "Opis" }
+        },
+        "pt" : {
+          "stringUnit" : { "state" : "translated", "value" : "Descrição" }
+        },
+        "pt-BR" : {
+          "stringUnit" : { "state" : "translated", "value" : "Descrição" }
+        },
+        "ro" : {
+          "stringUnit" : { "state" : "translated", "value" : "Descriere" }
+        },
+        "ru" : {
+          "stringUnit" : { "state" : "translated", "value" : "Описание" }
+        },
+        "th" : {
+          "stringUnit" : { "state" : "translated", "value" : "คำอธิบาย" }
+        },
+        "tr" : {
+          "stringUnit" : { "state" : "translated", "value" : "Açıklama" }
+        },
+        "vi" : {
+          "stringUnit" : { "state" : "translated", "value" : "Mô tả" }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descripció"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Description"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descripción"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Опис"
+          }
+        }
       }
     },
     "form.email.placeholder" : {
       "comment" : "Placeholder indicating that reporter email is optional.",
       "localizations" : {
-        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Correu electrònic (opcional)" } },
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Email address (optional)" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Correo electrónico (opcional)" } },
-        "uk" : { "stringUnit" : { "state" : "translated", "value" : "Електронна адреса (необов’язково)" } }
+        "ar" : {
+          "stringUnit" : { "state" : "translated", "value" : "عنوان البريد الإلكتروني (اختياري)" }
+        },
+        "he" : {
+          "stringUnit" : { "state" : "translated", "value" : "כתובת דוא״ל (לא חובה)" }
+        },
+        "nl" : {
+          "stringUnit" : { "state" : "translated", "value" : "E-mailadres (optioneel)" }
+        },
+        "fr" : {
+          "stringUnit" : { "state" : "translated", "value" : "Adresse e-mail (facultative)" }
+        },
+        "de" : {
+          "stringUnit" : { "state" : "translated", "value" : "E-Mail-Adresse (optional)" }
+        },
+        "it" : {
+          "stringUnit" : { "state" : "translated", "value" : "Indirizzo email (facoltativo)" }
+        },
+        "ja" : {
+          "stringUnit" : { "state" : "translated", "value" : "メールアドレス（任意）" }
+        },
+        "ko" : {
+          "stringUnit" : { "state" : "translated", "value" : "이메일 주소(선택 사항)" }
+        },
+        "pl" : {
+          "stringUnit" : { "state" : "translated", "value" : "Adres e-mail (opcjonalnie)" }
+        },
+        "pt" : {
+          "stringUnit" : { "state" : "translated", "value" : "Endereço de e-mail (opcional)" }
+        },
+        "pt-BR" : {
+          "stringUnit" : { "state" : "translated", "value" : "Endereço de e-mail (opcional)" }
+        },
+        "ro" : {
+          "stringUnit" : { "state" : "translated", "value" : "Adresă de e-mail (opțional)" }
+        },
+        "ru" : {
+          "stringUnit" : { "state" : "translated", "value" : "Адрес электронной почты (необязательно)" }
+        },
+        "th" : {
+          "stringUnit" : { "state" : "translated", "value" : "ที่อยู่อีเมล (ไม่บังคับ)" }
+        },
+        "tr" : {
+          "stringUnit" : { "state" : "translated", "value" : "E-posta adresi (isteğe bağlı)" }
+        },
+        "vi" : {
+          "stringUnit" : { "state" : "translated", "value" : "Địa chỉ email (không bắt buộc)" }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Correu electrònic (opcional)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Email address (optional)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Correo electrónico (opcional)"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Електронна адреса (необов’язково)"
+          }
+        }
       }
     },
     "form.email.title" : {
       "localizations" : {
-        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Correu electrònic" } },
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Email address" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Correo electrónico" } },
-        "uk" : { "stringUnit" : { "state" : "translated", "value" : "Електронна адреса" } }
+        "ar" : {
+          "stringUnit" : { "state" : "translated", "value" : "عنوان البريد الإلكتروني" }
+        },
+        "he" : {
+          "stringUnit" : { "state" : "translated", "value" : "כתובת דוא״ל" }
+        },
+        "nl" : {
+          "stringUnit" : { "state" : "translated", "value" : "E-mailadres" }
+        },
+        "fr" : {
+          "stringUnit" : { "state" : "translated", "value" : "Adresse e-mail" }
+        },
+        "de" : {
+          "stringUnit" : { "state" : "translated", "value" : "E-Mail-Adresse" }
+        },
+        "it" : {
+          "stringUnit" : { "state" : "translated", "value" : "Indirizzo email" }
+        },
+        "ja" : {
+          "stringUnit" : { "state" : "translated", "value" : "メールアドレス" }
+        },
+        "ko" : {
+          "stringUnit" : { "state" : "translated", "value" : "이메일 주소" }
+        },
+        "pl" : {
+          "stringUnit" : { "state" : "translated", "value" : "Adres e-mail" }
+        },
+        "pt" : {
+          "stringUnit" : { "state" : "translated", "value" : "Endereço de e-mail" }
+        },
+        "pt-BR" : {
+          "stringUnit" : { "state" : "translated", "value" : "Endereço de e-mail" }
+        },
+        "ro" : {
+          "stringUnit" : { "state" : "translated", "value" : "Adresă de e-mail" }
+        },
+        "ru" : {
+          "stringUnit" : { "state" : "translated", "value" : "Адрес электронной почты" }
+        },
+        "th" : {
+          "stringUnit" : { "state" : "translated", "value" : "ที่อยู่อีเมล" }
+        },
+        "tr" : {
+          "stringUnit" : { "state" : "translated", "value" : "E-posta adresi" }
+        },
+        "vi" : {
+          "stringUnit" : { "state" : "translated", "value" : "Địa chỉ email" }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Correu electrònic"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Email address"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Correo electrónico"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Електронна адреса"
+          }
+        }
       }
     },
     "report_type.bug" : {
       "localizations" : {
-        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Informa d’un problema" } },
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Report an issue" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Informar de un problema" } },
-        "uk" : { "stringUnit" : { "state" : "translated", "value" : "Повідомити про проблему" } }
+        "ar" : {
+          "stringUnit" : { "state" : "translated", "value" : "الإبلاغ عن مشكلة" }
+        },
+        "he" : {
+          "stringUnit" : { "state" : "translated", "value" : "דיווח על בעיה" }
+        },
+        "nl" : {
+          "stringUnit" : { "state" : "translated", "value" : "Een probleem melden" }
+        },
+        "fr" : {
+          "stringUnit" : { "state" : "translated", "value" : "Signaler un problème" }
+        },
+        "de" : {
+          "stringUnit" : { "state" : "translated", "value" : "Problem melden" }
+        },
+        "it" : {
+          "stringUnit" : { "state" : "translated", "value" : "Segnala un problema" }
+        },
+        "ja" : {
+          "stringUnit" : { "state" : "translated", "value" : "問題を報告" }
+        },
+        "ko" : {
+          "stringUnit" : { "state" : "translated", "value" : "문제 신고" }
+        },
+        "pl" : {
+          "stringUnit" : { "state" : "translated", "value" : "Zgłoś problem" }
+        },
+        "pt" : {
+          "stringUnit" : { "state" : "translated", "value" : "Comunicar um problema" }
+        },
+        "pt-BR" : {
+          "stringUnit" : { "state" : "translated", "value" : "Relatar um problema" }
+        },
+        "ro" : {
+          "stringUnit" : { "state" : "translated", "value" : "Raportează o problemă" }
+        },
+        "ru" : {
+          "stringUnit" : { "state" : "translated", "value" : "Сообщить о проблеме" }
+        },
+        "th" : {
+          "stringUnit" : { "state" : "translated", "value" : "รายงานปัญหา" }
+        },
+        "tr" : {
+          "stringUnit" : { "state" : "translated", "value" : "Sorun bildir" }
+        },
+        "vi" : {
+          "stringUnit" : { "state" : "translated", "value" : "Báo cáo sự cố" }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Informa d’un problema"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Report an issue"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Informar de un problema"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Повідомити про проблему"
+          }
+        }
       }
     },
     "report_type.question" : {
       "localizations" : {
-        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Fes una pregunta" } },
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Ask a question" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Hacer una pregunta" } },
-        "uk" : { "stringUnit" : { "state" : "translated", "value" : "Поставити запитання" } }
+        "ar" : {
+          "stringUnit" : { "state" : "translated", "value" : "طرح سؤال" }
+        },
+        "he" : {
+          "stringUnit" : { "state" : "translated", "value" : "שאילת שאלה" }
+        },
+        "nl" : {
+          "stringUnit" : { "state" : "translated", "value" : "Een vraag stellen" }
+        },
+        "fr" : {
+          "stringUnit" : { "state" : "translated", "value" : "Poser une question" }
+        },
+        "de" : {
+          "stringUnit" : { "state" : "translated", "value" : "Frage stellen" }
+        },
+        "it" : {
+          "stringUnit" : { "state" : "translated", "value" : "Fai una domanda" }
+        },
+        "ja" : {
+          "stringUnit" : { "state" : "translated", "value" : "質問する" }
+        },
+        "ko" : {
+          "stringUnit" : { "state" : "translated", "value" : "질문하기" }
+        },
+        "pl" : {
+          "stringUnit" : { "state" : "translated", "value" : "Zadaj pytanie" }
+        },
+        "pt" : {
+          "stringUnit" : { "state" : "translated", "value" : "Fazer uma pergunta" }
+        },
+        "pt-BR" : {
+          "stringUnit" : { "state" : "translated", "value" : "Fazer uma pergunta" }
+        },
+        "ro" : {
+          "stringUnit" : { "state" : "translated", "value" : "Pune o întrebare" }
+        },
+        "ru" : {
+          "stringUnit" : { "state" : "translated", "value" : "Задать вопрос" }
+        },
+        "th" : {
+          "stringUnit" : { "state" : "translated", "value" : "ถามคำถาม" }
+        },
+        "tr" : {
+          "stringUnit" : { "state" : "translated", "value" : "Soru sor" }
+        },
+        "vi" : {
+          "stringUnit" : { "state" : "translated", "value" : "Đặt câu hỏi" }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fes una pregunta"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask a question"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hacer una pregunta"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поставити запитання"
+          }
+        }
       }
     },
     "report_type.suggestion" : {
       "localizations" : {
-        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Suggereix una funció" } },
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Suggest a feature" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Sugerir una función" } },
-        "uk" : { "stringUnit" : { "state" : "translated", "value" : "Запропонувати функцію" } }
+        "ar" : {
+          "stringUnit" : { "state" : "translated", "value" : "اقتراح ميزة" }
+        },
+        "he" : {
+          "stringUnit" : { "state" : "translated", "value" : "הצעה לתכונה" }
+        },
+        "nl" : {
+          "stringUnit" : { "state" : "translated", "value" : "Een functie voorstellen" }
+        },
+        "fr" : {
+          "stringUnit" : { "state" : "translated", "value" : "Suggérer une fonctionnalité" }
+        },
+        "de" : {
+          "stringUnit" : { "state" : "translated", "value" : "Funktion vorschlagen" }
+        },
+        "it" : {
+          "stringUnit" : { "state" : "translated", "value" : "Suggerisci una funzione" }
+        },
+        "ja" : {
+          "stringUnit" : { "state" : "translated", "value" : "機能を提案" }
+        },
+        "ko" : {
+          "stringUnit" : { "state" : "translated", "value" : "기능 제안" }
+        },
+        "pl" : {
+          "stringUnit" : { "state" : "translated", "value" : "Zaproponuj funkcję" }
+        },
+        "pt" : {
+          "stringUnit" : { "state" : "translated", "value" : "Sugerir uma funcionalidade" }
+        },
+        "pt-BR" : {
+          "stringUnit" : { "state" : "translated", "value" : "Sugerir uma funcionalidade" }
+        },
+        "ro" : {
+          "stringUnit" : { "state" : "translated", "value" : "Sugerează o funcție" }
+        },
+        "ru" : {
+          "stringUnit" : { "state" : "translated", "value" : "Предложить функцию" }
+        },
+        "th" : {
+          "stringUnit" : { "state" : "translated", "value" : "เสนอฟีเจอร์" }
+        },
+        "tr" : {
+          "stringUnit" : { "state" : "translated", "value" : "Özellik öner" }
+        },
+        "vi" : {
+          "stringUnit" : { "state" : "translated", "value" : "Đề xuất tính năng" }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suggereix una funció"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suggest a feature"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sugerir una función"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запропонувати функцію"
+          }
+        }
       }
     },
     "selection.shake.subtitle" : {
       "localizations" : {
-        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Desactiva-ho per inhabilitar-ho" } },
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Turn off to disable" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Desactívalo para inhabilitarlo" } },
-        "uk" : { "stringUnit" : { "state" : "translated", "value" : "Вимкніть, щоб деактивувати" } }
+        "ar" : {
+          "stringUnit" : { "state" : "translated", "value" : "أوقفه لتعطيل هذه الميزة" }
+        },
+        "he" : {
+          "stringUnit" : { "state" : "translated", "value" : "כבו כדי להשבית" }
+        },
+        "nl" : {
+          "stringUnit" : { "state" : "translated", "value" : "Schakel uit om dit te deactiveren" }
+        },
+        "fr" : {
+          "stringUnit" : { "state" : "translated", "value" : "Désactivez cette option pour ne plus l’utiliser" }
+        },
+        "de" : {
+          "stringUnit" : { "state" : "translated", "value" : "Zum Deaktivieren ausschalten" }
+        },
+        "it" : {
+          "stringUnit" : { "state" : "translated", "value" : "Disattiva per non utilizzarlo" }
+        },
+        "ja" : {
+          "stringUnit" : { "state" : "translated", "value" : "オフにすると無効になります" }
+        },
+        "ko" : {
+          "stringUnit" : { "state" : "translated", "value" : "끄면 비활성화됩니다" }
+        },
+        "pl" : {
+          "stringUnit" : { "state" : "translated", "value" : "Wyłącz, aby dezaktywować" }
+        },
+        "pt" : {
+          "stringUnit" : { "state" : "translated", "value" : "Desativa para impedir esta função" }
+        },
+        "pt-BR" : {
+          "stringUnit" : { "state" : "translated", "value" : "Desative para desabilitar" }
+        },
+        "ro" : {
+          "stringUnit" : { "state" : "translated", "value" : "Dezactivează pentru a opri această funcție" }
+        },
+        "ru" : {
+          "stringUnit" : { "state" : "translated", "value" : "Выключите, чтобы отключить эту функцию" }
+        },
+        "th" : {
+          "stringUnit" : { "state" : "translated", "value" : "ปิดเพื่อปิดใช้งาน" }
+        },
+        "tr" : {
+          "stringUnit" : { "state" : "translated", "value" : "Devre dışı bırakmak için kapatın" }
+        },
+        "vi" : {
+          "stringUnit" : { "state" : "translated", "value" : "Tắt để vô hiệu hóa" }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desactiva-ho per inhabilitar-ho"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn off to disable"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desactívalo para inhabilitarlo"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вимкніть, щоб деактивувати"
+          }
+        }
       }
     },
     "selection.shake.title" : {
       "localizations" : {
-        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Sacseja el telèfon per enviar comentaris" } },
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Shake your phone to send feedback" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Agita el teléfono para enviar comentarios" } },
-        "uk" : { "stringUnit" : { "state" : "translated", "value" : "Струсіть телефон, щоб надіслати відгук" } }
+        "ar" : {
+          "stringUnit" : { "state" : "translated", "value" : "هزّ هاتفك لإرسال ملاحظاتك" }
+        },
+        "he" : {
+          "stringUnit" : { "state" : "translated", "value" : "נערו את הטלפון כדי לשלוח משוב" }
+        },
+        "nl" : {
+          "stringUnit" : { "state" : "translated", "value" : "Schud je telefoon om feedback te sturen" }
+        },
+        "fr" : {
+          "stringUnit" : { "state" : "translated", "value" : "Secouez votre téléphone pour envoyer un commentaire" }
+        },
+        "de" : {
+          "stringUnit" : { "state" : "translated", "value" : "Schüttle dein Handy, um Feedback zu senden" }
+        },
+        "it" : {
+          "stringUnit" : { "state" : "translated", "value" : "Scuoti il telefono per inviare un feedback" }
+        },
+        "ja" : {
+          "stringUnit" : { "state" : "translated", "value" : "スマートフォンを振ってフィードバックを送信" }
+        },
+        "ko" : {
+          "stringUnit" : { "state" : "translated", "value" : "휴대전화를 흔들어 의견 보내기" }
+        },
+        "pl" : {
+          "stringUnit" : { "state" : "translated", "value" : "Potrząśnij telefonem, aby przesłać opinię" }
+        },
+        "pt" : {
+          "stringUnit" : { "state" : "translated", "value" : "Agita o telemóvel para enviar comentários" }
+        },
+        "pt-BR" : {
+          "stringUnit" : { "state" : "translated", "value" : "Agite o celular para enviar comentários" }
+        },
+        "ro" : {
+          "stringUnit" : { "state" : "translated", "value" : "Scutură telefonul pentru a trimite feedback" }
+        },
+        "ru" : {
+          "stringUnit" : { "state" : "translated", "value" : "Встряхните телефон, чтобы отправить отзыв" }
+        },
+        "th" : {
+          "stringUnit" : { "state" : "translated", "value" : "เขย่าโทรศัพท์เพื่อส่งความคิดเห็น" }
+        },
+        "tr" : {
+          "stringUnit" : { "state" : "translated", "value" : "Geri bildirim göndermek için telefonunuzu sallayın" }
+        },
+        "vi" : {
+          "stringUnit" : { "state" : "translated", "value" : "Lắc điện thoại để gửi phản hồi" }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sacseja el telèfon per enviar comentaris"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shake your phone to send feedback"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agita el teléfono para enviar comentarios"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Струсіть телефон, щоб надіслати відгук"
+          }
+        }
       }
     },
     "selection.title" : {
       "localizations" : {
-        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Envia comentaris sobre %@" } },
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Send feedback about %@" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Enviar comentarios sobre %@" } },
-        "uk" : { "stringUnit" : { "state" : "translated", "value" : "Надіслати відгук про %@" } }
+        "ar" : {
+          "stringUnit" : { "state" : "translated", "value" : "إرسال ملاحظات حول %@" }
+        },
+        "he" : {
+          "stringUnit" : { "state" : "translated", "value" : "שליחת משוב על %@" }
+        },
+        "nl" : {
+          "stringUnit" : { "state" : "translated", "value" : "Stuur feedback over %@" }
+        },
+        "fr" : {
+          "stringUnit" : { "state" : "translated", "value" : "Envoyer un commentaire sur %@" }
+        },
+        "de" : {
+          "stringUnit" : { "state" : "translated", "value" : "Feedback zu %@ senden" }
+        },
+        "it" : {
+          "stringUnit" : { "state" : "translated", "value" : "Invia un feedback su %@" }
+        },
+        "ja" : {
+          "stringUnit" : { "state" : "translated", "value" : "%@ についてフィードバックを送信" }
+        },
+        "ko" : {
+          "stringUnit" : { "state" : "translated", "value" : "%@에 대한 의견 보내기" }
+        },
+        "pl" : {
+          "stringUnit" : { "state" : "translated", "value" : "Prześlij opinię o %@" }
+        },
+        "pt" : {
+          "stringUnit" : { "state" : "translated", "value" : "Enviar comentários sobre %@" }
+        },
+        "pt-BR" : {
+          "stringUnit" : { "state" : "translated", "value" : "Enviar comentários sobre %@" }
+        },
+        "ro" : {
+          "stringUnit" : { "state" : "translated", "value" : "Trimite feedback despre %@" }
+        },
+        "ru" : {
+          "stringUnit" : { "state" : "translated", "value" : "Отправить отзыв о %@" }
+        },
+        "th" : {
+          "stringUnit" : { "state" : "translated", "value" : "ส่งความคิดเห็นเกี่ยวกับ %@" }
+        },
+        "tr" : {
+          "stringUnit" : { "state" : "translated", "value" : "%@ hakkında geri bildirim gönderin" }
+        },
+        "vi" : {
+          "stringUnit" : { "state" : "translated", "value" : "Gửi phản hồi về %@" }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Envia comentaris sobre %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send feedback about %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviar comentarios sobre %@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Надіслати відгук про %@"
+          }
+        }
       }
     },
     "submission.error.title" : {
       "localizations" : {
-        "ca" : { "stringUnit" : { "state" : "translated", "value" : "No s’ha pogut enviar l’informe" } },
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Couldn’t send the report" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "No se pudo enviar el informe" } },
-        "uk" : { "stringUnit" : { "state" : "translated", "value" : "Не вдалося надіслати звіт" } }
+        "ar" : {
+          "stringUnit" : { "state" : "translated", "value" : "تعذّر إرسال التقرير" }
+        },
+        "he" : {
+          "stringUnit" : { "state" : "translated", "value" : "לא ניתן לשלוח את הדיווח" }
+        },
+        "nl" : {
+          "stringUnit" : { "state" : "translated", "value" : "Het rapport kon niet worden verzonden" }
+        },
+        "fr" : {
+          "stringUnit" : { "state" : "translated", "value" : "Impossible d’envoyer le rapport" }
+        },
+        "de" : {
+          "stringUnit" : { "state" : "translated", "value" : "Der Bericht konnte nicht gesendet werden" }
+        },
+        "it" : {
+          "stringUnit" : { "state" : "translated", "value" : "Impossibile inviare la segnalazione" }
+        },
+        "ja" : {
+          "stringUnit" : { "state" : "translated", "value" : "報告を送信できませんでした" }
+        },
+        "ko" : {
+          "stringUnit" : { "state" : "translated", "value" : "신고를 보내지 못했습니다" }
+        },
+        "pl" : {
+          "stringUnit" : { "state" : "translated", "value" : "Nie udało się wysłać zgłoszenia" }
+        },
+        "pt" : {
+          "stringUnit" : { "state" : "translated", "value" : "Não foi possível enviar o relatório" }
+        },
+        "pt-BR" : {
+          "stringUnit" : { "state" : "translated", "value" : "Não foi possível enviar o relatório" }
+        },
+        "ro" : {
+          "stringUnit" : { "state" : "translated", "value" : "Raportul nu a putut fi trimis" }
+        },
+        "ru" : {
+          "stringUnit" : { "state" : "translated", "value" : "Не удалось отправить отчёт" }
+        },
+        "th" : {
+          "stringUnit" : { "state" : "translated", "value" : "ส่งรายงานไม่สำเร็จ" }
+        },
+        "tr" : {
+          "stringUnit" : { "state" : "translated", "value" : "Rapor gönderilemedi" }
+        },
+        "vi" : {
+          "stringUnit" : { "state" : "translated", "value" : "Không thể gửi báo cáo" }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No s’ha pogut enviar l’informe"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t send the report"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo enviar el informe"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося надіслати звіт"
+          }
+        }
       }
     },
     "submission.sending" : {
       "localizations" : {
-        "ca" : { "stringUnit" : { "state" : "translated", "value" : "S’està enviant l’informe…" } },
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Sending report…" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Enviando informe…" } },
-        "uk" : { "stringUnit" : { "state" : "translated", "value" : "Надсилання звіту…" } }
+        "ar" : {
+          "stringUnit" : { "state" : "translated", "value" : "جارٍ إرسال التقرير…" }
+        },
+        "he" : {
+          "stringUnit" : { "state" : "translated", "value" : "הדיווח נשלח…" }
+        },
+        "nl" : {
+          "stringUnit" : { "state" : "translated", "value" : "Rapport verzenden…" }
+        },
+        "fr" : {
+          "stringUnit" : { "state" : "translated", "value" : "Envoi du rapport…" }
+        },
+        "de" : {
+          "stringUnit" : { "state" : "translated", "value" : "Bericht wird gesendet…" }
+        },
+        "it" : {
+          "stringUnit" : { "state" : "translated", "value" : "Invio della segnalazione…" }
+        },
+        "ja" : {
+          "stringUnit" : { "state" : "translated", "value" : "報告を送信中…" }
+        },
+        "ko" : {
+          "stringUnit" : { "state" : "translated", "value" : "신고를 보내는 중…" }
+        },
+        "pl" : {
+          "stringUnit" : { "state" : "translated", "value" : "Wysyłanie zgłoszenia…" }
+        },
+        "pt" : {
+          "stringUnit" : { "state" : "translated", "value" : "A enviar o relatório…" }
+        },
+        "pt-BR" : {
+          "stringUnit" : { "state" : "translated", "value" : "Enviando relatório…" }
+        },
+        "ro" : {
+          "stringUnit" : { "state" : "translated", "value" : "Se trimite raportul…" }
+        },
+        "ru" : {
+          "stringUnit" : { "state" : "translated", "value" : "Отправка отчёта…" }
+        },
+        "th" : {
+          "stringUnit" : { "state" : "translated", "value" : "กำลังส่งรายงาน…" }
+        },
+        "tr" : {
+          "stringUnit" : { "state" : "translated", "value" : "Rapor gönderiliyor…" }
+        },
+        "vi" : {
+          "stringUnit" : { "state" : "translated", "value" : "Đang gửi báo cáo…" }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "S’està enviant l’informe…"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sending report…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviando informe…"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Надсилання звіту…"
+          }
+        }
+      }
+    },
+    "submission.success.subtitle" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : { "state" : "translated", "value" : "شكرًا على تقريرك. سنبقى على تواصل." }
+        },
+        "he" : {
+          "stringUnit" : { "state" : "translated", "value" : "תודה על הדיווח. נישאר בקשר." }
+        },
+        "nl" : {
+          "stringUnit" : { "state" : "translated", "value" : "Bedankt voor je rapport. We houden contact." }
+        },
+        "fr" : {
+          "stringUnit" : { "state" : "translated", "value" : "Merci pour votre rapport. Nous resterons en contact." }
+        },
+        "de" : {
+          "stringUnit" : { "state" : "translated", "value" : "Danke für deinen Bericht. Wir bleiben in Kontakt." }
+        },
+        "it" : {
+          "stringUnit" : { "state" : "translated", "value" : "Grazie per la segnalazione. Resteremo in contatto." }
+        },
+        "ja" : {
+          "stringUnit" : { "state" : "translated", "value" : "ご報告ありがとうございます。必要に応じてご連絡します。" }
+        },
+        "ko" : {
+          "stringUnit" : { "state" : "translated", "value" : "신고해 주셔서 감사합니다. 필요하면 다시 연락드리겠습니다." }
+        },
+        "pl" : {
+          "stringUnit" : { "state" : "translated", "value" : "Dziękujemy za zgłoszenie. Pozostaniemy w kontakcie." }
+        },
+        "pt" : {
+          "stringUnit" : { "state" : "translated", "value" : "Obrigado pelo teu relatório. Manteremos o contacto." }
+        },
+        "pt-BR" : {
+          "stringUnit" : { "state" : "translated", "value" : "Obrigado pelo seu relatório. Manteremos contato." }
+        },
+        "ro" : {
+          "stringUnit" : { "state" : "translated", "value" : "Îți mulțumim pentru raport. Vom păstra legătura." }
+        },
+        "ru" : {
+          "stringUnit" : { "state" : "translated", "value" : "Спасибо за отчёт. Мы будем на связи." }
+        },
+        "th" : {
+          "stringUnit" : { "state" : "translated", "value" : "ขอบคุณสำหรับรายงานของคุณ เราจะติดต่อกลับหากจำเป็น" }
+        },
+        "tr" : {
+          "stringUnit" : { "state" : "translated", "value" : "Raporunuz için teşekkürler. İletişimde kalacağız." }
+        },
+        "vi" : {
+          "stringUnit" : { "state" : "translated", "value" : "Cảm ơn bạn đã gửi báo cáo. Chúng tôi sẽ giữ liên lạc." }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gràcies pel teu informe. Seguirem en contacte."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thanks for your report. We’ll stay in touch."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gracias por tu informe. Seguiremos en contacto."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дякуємо за ваш звіт. Залишатимемося на зв’язку."
+          }
+        }
+      }
+    },
+    "submission.success.title" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : { "state" : "translated", "value" : "تم إرسال التقرير" }
+        },
+        "he" : {
+          "stringUnit" : { "state" : "translated", "value" : "הדיווח נשלח" }
+        },
+        "nl" : {
+          "stringUnit" : { "state" : "translated", "value" : "Rapport verzonden" }
+        },
+        "fr" : {
+          "stringUnit" : { "state" : "translated", "value" : "Rapport envoyé" }
+        },
+        "de" : {
+          "stringUnit" : { "state" : "translated", "value" : "Bericht gesendet" }
+        },
+        "it" : {
+          "stringUnit" : { "state" : "translated", "value" : "Segnalazione inviata" }
+        },
+        "ja" : {
+          "stringUnit" : { "state" : "translated", "value" : "報告を送信しました" }
+        },
+        "ko" : {
+          "stringUnit" : { "state" : "translated", "value" : "신고가 접수되었습니다" }
+        },
+        "pl" : {
+          "stringUnit" : { "state" : "translated", "value" : "Zgłoszenie wysłane" }
+        },
+        "pt" : {
+          "stringUnit" : { "state" : "translated", "value" : "Relatório enviado" }
+        },
+        "pt-BR" : {
+          "stringUnit" : { "state" : "translated", "value" : "Relatório enviado" }
+        },
+        "ro" : {
+          "stringUnit" : { "state" : "translated", "value" : "Raport trimis" }
+        },
+        "ru" : {
+          "stringUnit" : { "state" : "translated", "value" : "Отчёт отправлен" }
+        },
+        "th" : {
+          "stringUnit" : { "state" : "translated", "value" : "ส่งรายงานแล้ว" }
+        },
+        "tr" : {
+          "stringUnit" : { "state" : "translated", "value" : "Rapor gönderildi" }
+        },
+        "vi" : {
+          "stringUnit" : { "state" : "translated", "value" : "Đã gửi báo cáo" }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Informe enviat"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Report submitted"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Informe enviado"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Звіт надіслано"
+          }
+        }
+      }
+    },
+    "submission.success.understood" : {
+      "comment" : "Acknowledges successful report submission and dismisses the sheet.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : { "state" : "translated", "value" : "فهمت" }
+        },
+        "he" : {
+          "stringUnit" : { "state" : "translated", "value" : "הבנתי" }
+        },
+        "nl" : {
+          "stringUnit" : { "state" : "translated", "value" : "Begrepen" }
+        },
+        "fr" : {
+          "stringUnit" : { "state" : "translated", "value" : "Compris" }
+        },
+        "de" : {
+          "stringUnit" : { "state" : "translated", "value" : "Verstanden" }
+        },
+        "it" : {
+          "stringUnit" : { "state" : "translated", "value" : "Capito" }
+        },
+        "ja" : {
+          "stringUnit" : { "state" : "translated", "value" : "了解しました" }
+        },
+        "ko" : {
+          "stringUnit" : { "state" : "translated", "value" : "알겠습니다" }
+        },
+        "pl" : {
+          "stringUnit" : { "state" : "translated", "value" : "Rozumiem" }
+        },
+        "pt" : {
+          "stringUnit" : { "state" : "translated", "value" : "Entendido" }
+        },
+        "pt-BR" : {
+          "stringUnit" : { "state" : "translated", "value" : "Entendi" }
+        },
+        "ro" : {
+          "stringUnit" : { "state" : "translated", "value" : "Am înțeles" }
+        },
+        "ru" : {
+          "stringUnit" : { "state" : "translated", "value" : "Понятно" }
+        },
+        "th" : {
+          "stringUnit" : { "state" : "translated", "value" : "รับทราบ" }
+        },
+        "tr" : {
+          "stringUnit" : { "state" : "translated", "value" : "Anladım" }
+        },
+        "vi" : {
+          "stringUnit" : { "state" : "translated", "value" : "Đã hiểu" }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entès"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Understood"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entendido"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зрозуміло"
+          }
+        }
       }
     }
   },

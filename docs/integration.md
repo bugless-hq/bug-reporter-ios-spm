@@ -14,6 +14,27 @@ The default is blue. Each new report sheet uses the configured color for
 text cursors, enabled navigation actions (including Send), and toggles.
 Changing it takes effect the next time a report sheet opens.
 
+The SDK uses the app-selected language by default. If your app offers an
+in-app language picker, set a locale before opening the reporter:
+
+```swift
+ZeroBugsReporter.locale = Locale(identifier: "es")
+```
+
+Set `ZeroBugsReporter.locale = nil` to follow the app language again. The
+override applies to SDK-owned report-sheet strings and locale-aware system
+controls in subsequently opened sheets. The SDK provides English (`en`), Arabic
+(`ar`), Catalan (`ca`), Dutch (`nl`), French (`fr`), German (`de`), Hebrew (`he`),
+Italian (`it`), Japanese (`ja`), Korean (`ko`), Polish (`pl`), Portuguese (`pt`),
+Brazilian Portuguese (`pt-BR`), Romanian (`ro`), Russian (`ru`), Spanish (`es`),
+Thai (`th`), Turkish (`tr`), Ukrainian (`uk`), and Vietnamese (`vi`). Regional
+locales such as `es_MX` use their base translation; `pt_BR` selects Brazilian
+Portuguese. Unsupported languages fall back to English. Your app can continue
+passing already-localized success title and
+subtitle strings; those take precedence over the SDK defaults. The locale and
+default success copy are captured when a sheet opens, so an existing sheet does
+not change language mid-report.
+
 Opening the reporter plays one soft haptic on supported devices. After a report
 is successfully sent, the keyboard closes and the form becomes a compact,
 scrollable confirmation with a large accent-colored checkmark and a Close button.
@@ -24,7 +45,7 @@ its fields available for retry.
 
 Defaults are “Report submitted” (a heading without a period) and “Thanks for
 helping us improve. We’ll get back to you if we need more information.” Both are
-localized in English, Spanish, Catalan, and Ukrainian. To customize them, pass
+localized in all 20 SDK languages. To customize them, pass
 already-localized strings from your host app on the main actor before opening
 the reporter:
 

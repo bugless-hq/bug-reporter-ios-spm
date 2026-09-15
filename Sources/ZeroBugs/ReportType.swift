@@ -10,7 +10,7 @@ public enum ReportType: String, CaseIterable {
   /// A question from the reporter.
   case question = "question"
 
-  /// Display name for UI
+  /// Display name in the configured SDK language.
   public var displayName: String {
     switch self {
     case .bug:
@@ -19,6 +19,17 @@ public enum ReportType: String, CaseIterable {
       return ZeroBugsStrings.value("report_type.suggestion")
     case .question:
       return ZeroBugsStrings.value("report_type.question")
+    }
+  }
+
+  func displayName(in locale: Locale?) -> String {
+    switch self {
+    case .bug:
+      return ZeroBugsStrings.value("report_type.bug", locale: locale)
+    case .suggestion:
+      return ZeroBugsStrings.value("report_type.suggestion", locale: locale)
+    case .question:
+      return ZeroBugsStrings.value("report_type.question", locale: locale)
     }
   }
 

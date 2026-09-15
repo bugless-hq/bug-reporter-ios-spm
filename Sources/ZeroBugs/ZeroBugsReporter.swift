@@ -8,6 +8,11 @@ public class ZeroBugsReporter {
   /// Set already-localized host strings; nil uses the SDK's localized defaults.
   @MainActor public static var successTitle: String?
   @MainActor public static var successSubtitle: String?
+  /// Language used by future report sheets; nil follows the app's selected language.
+  @MainActor public static var locale: Locale? {
+    get { ZeroBugsStrings.localeStore.current }
+    set { ZeroBugsStrings.localeStore.set(newValue) }
+  }
 
   private static let reportIngestionURL = URL(
     string: "https://zerobugs-api-production.up.railway.app/api/reports"
@@ -299,22 +304,26 @@ public enum BugReporterError: LocalizedError, Sendable {
 
   /// Localized description suitable for display to the reporter.
   public var errorDescription: String? {
+    description(in: ZeroBugsStrings.localeStore.current)
+  }
+
+  func description(in locale: Locale?) -> String {
     switch self {
     case .notConfigured:
-      return ZeroBugsStrings.value("error.not_configured")
+      return ZeroBugsStrings.value("error.not_configured", locale: locale)
     case .invalidResponse:
-      return ZeroBugsStrings.value("error.invalid_response")
+      return ZeroBugsStrings.value("error.invalid_response", locale: locale)
     case .serverError(let code, let message):
       return String(
-        format: ZeroBugsStrings.value("error.server"),
-        locale: .current,
+        format: ZeroBugsStrings.value("error.server", locale: locale),
+        locale: locale ?? .current,
         code,
         message
       )
     case .encodingError(let error):
       return String(
-        format: ZeroBugsStrings.value("error.encoding"),
-        locale: .current,
+        format: ZeroBugsStrings.value("error.encoding", locale: locale),
+        locale: locale ?? .current,
         error.localizedDescription
       )
     case .transportError(let message):

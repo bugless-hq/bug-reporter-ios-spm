@@ -2,6 +2,7 @@ import SwiftUI
 
 struct ReportTypeSelectionView: View {
   @Binding var selectedType: ReportType?
+  var locale: Locale?
   @AppStorage("isShakeToReportDisabled") private var isShakeToReportDisabled = false
 
   var body: some View {
@@ -18,8 +19,8 @@ struct ReportTypeSelectionView: View {
   private var headerView: some View {
     Text(
       String(
-        format: ZeroBugsStrings.value("selection.title"),
-        locale: .current,
+        format: ZeroBugsStrings.value("selection.title", locale: locale),
+        locale: locale ?? .current,
         ZeroBugsStrings.hostAppName
       )
     )
@@ -34,7 +35,8 @@ struct ReportTypeSelectionView: View {
       ForEach(ReportType.allCases, id: \.self) { reportType in
         ReportTypeOptionView(
           reportType: reportType,
-          isSelected: selectedType == reportType
+          isSelected: selectedType == reportType,
+          locale: locale
         ) {
           withAnimation {
             selectedType = reportType
@@ -50,11 +52,11 @@ struct ReportTypeSelectionView: View {
         .foregroundStyle(Color.borderMuted)
       HStack {
         VStack(alignment: .leading, spacing: 2) {
-          Text(ZeroBugsStrings.value("selection.shake.title"))
+          Text(ZeroBugsStrings.value("selection.shake.title", locale: locale))
             .fixedSize(horizontal: false, vertical: true)
             .foregroundStyle(.primary)
             .font(.body)
-          Text(ZeroBugsStrings.value("selection.shake.subtitle"))
+          Text(ZeroBugsStrings.value("selection.shake.subtitle", locale: locale))
             .fixedSize(horizontal: false, vertical: true)
             .foregroundStyle(Color.fgMuted)
             .font(.footnote)
@@ -78,13 +80,14 @@ struct ReportTypeSelectionView: View {
 struct ReportTypeOptionView: View {
   let reportType: ReportType
   let isSelected: Bool
+  let locale: Locale?
   let onTap: () -> Void
 
   var body: some View {
     if #available(iOS 17.0, *) {
       Button(action: onTap) {
         HStack {
-          Text(reportType.displayName)
+          Text(reportType.displayName(in: locale))
             .font(.body)
             .fontWeight(.semibold)
             .foregroundStyle(.primary)
@@ -104,7 +107,7 @@ struct ReportTypeOptionView: View {
     } else {
       Button(action: onTap) {
         HStack {
-          Text(reportType.displayName)
+          Text(reportType.displayName(in: locale))
             .font(.body)
             .fontWeight(.semibold)
             .foregroundStyle(.primary)
@@ -127,6 +130,6 @@ struct ReportTypeOptionView: View {
 
 #Preview {
   ReportTypeSelectionView(
-    selectedType: .constant(.bug)
+    selectedType: .constant(.bug), locale: nil
   )
 }
