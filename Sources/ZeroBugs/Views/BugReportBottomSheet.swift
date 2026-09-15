@@ -119,7 +119,7 @@ struct BugReportBottomSheet: View {
             heightUpdateCallback(height, useFullScreen)
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
               guard currentStep == .reportForm else { return }
-              focusedField = email.isEmpty ? .email : .description
+              focusedField = .description
             }
           }
         }
@@ -169,7 +169,7 @@ struct BugReportBottomSheet: View {
   }
 
   private var successView: some View {
-    ScrollView {
+    ZStack {
       VStack(spacing: 16) {
         Image(systemName: "checkmark.circle.fill")
           .font(.system(size: 76, weight: .regular))
@@ -181,14 +181,15 @@ struct BugReportBottomSheet: View {
         Text(successSubtitle)
           .font(.body)
           .foregroundStyle(.secondary)
-        Button(ZeroBugsStrings.value("common.close")) { dismiss() }
-          .buttonStyle(.borderedProminent)
+        successButton
           .controlSize(.large)
           .padding(.top, 8)
+          .frame(maxWidth: .infinity)
       }
       .multilineTextAlignment(.center)
-      .frame(maxWidth: .infinity)
-      .padding(28)
+      .padding(.horizontal, 20)
+      .padding(.top, 24)
+      .padding(.bottom, 24)
       .background(GeometryReader { geometry in
         Color.clear.preference(key: SuccessHeightPreferenceKey.self, value: geometry.size.height)
       })
@@ -200,6 +201,24 @@ struct BugReportBottomSheet: View {
     .onAppear {
       UIAccessibility.post(notification: .screenChanged, argument: successTitle)
     }
+  }
+
+  @ViewBuilder
+  private var successButton: some View {
+    if #available(iOS 26.0, *) {
+      successActionButton.buttonStyle(.glassProminent)
+    } else {
+      successActionButton.buttonStyle(.borderedProminent)
+    }
+  }
+
+  private var successActionButton: some View {
+    Button(action: { dismiss() }) {
+      Text(ZeroBugsStrings.value("submission.success.understood"))
+        .font(.body.weight(.semibold))
+        .foregroundStyle(Color.bgDefault)
+    }
+    .tint(accentColor)
   }
 
   @ViewBuilder
@@ -254,7 +273,7 @@ struct BugReportBottomSheet: View {
     if #available(iOS 26.0, *) {
       sendActionButton
         .buttonStyle(.glassProminent)
-        .tint(canSubmit ? accentColor.opacity(0.6) : Color.fgMuted)
+        .tint(canSubmit ? accentColor.opacity(0.8) : Color.fgMuted)
         .disabled(!canSubmit)
     } else {
       sendActionButton
@@ -435,7 +454,7 @@ struct BugReportBottomSheet: View {
   private var canSubmit: Bool {
     !description.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
       && submissionState != .submitting
-      && email.isValidEmail
+      && ReportEmail.isValid(email)
   }
 
   private var titleForReportType: String {
@@ -614,10 +633,3 @@ struct CustomTextEditor: UIViewRepresentable {
 //    onSubmit: { _, _ in }
 //  )
 //}
-extension String {
-  var isValidEmail: Bool {
-    let emailRegEx = "[A-Z0-9a-z._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}"
-    let emailTest = NSPredicate(format: "SELF MATCHES %@", emailRegEx)
-    return emailTest.evaluate(with: self)
-  }
-}

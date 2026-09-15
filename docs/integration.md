@@ -77,11 +77,15 @@ into view above the keyboard.
 
 ```swift
 ZeroBugsReporter.set(userId: 42)
-ZeroBugsReporter.set(username: "customer-handle")
+ZeroBugsReporter.setAttribute(key: "user_handle", value: "customer-handle")
 ZeroBugsReporter.set(userEmail: "customer@example.com")
 ZeroBugsReporter.setAttribute(key: "plan", value: "pro")
 ZeroBugsReporter.setAttribute(key: "workspace", value: "mobile")
 ```
+
+Email is optional. `set(userEmail:)` prefills the editable form; pass `nil` on
+logout to clear it. Blank email is omitted from submissions. Handles belong in
+custom attributes; there is no dedicated username API or report property.
 
 Passing `nil` removes an attribute:
 
@@ -223,7 +227,7 @@ redaction. Treat manually supplied response headers as potentially sensitive.
 Depending on configuration and user input, a report can contain:
 
 - Description and report type
-- Reporter email, user ID, username, and custom attributes
+- Optional reporter email, user ID, and custom attributes
 - App version and build number
 - iOS version and device model identifier
 - The screenshot captured when the form opened and user-added images

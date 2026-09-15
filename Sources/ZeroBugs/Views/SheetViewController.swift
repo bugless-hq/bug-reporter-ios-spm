@@ -30,7 +30,7 @@ class SheetViewController: UIViewController {
     ) -> Void,
     view: BugReportBottomSheet? = nil,
     application: UIApplication = UIApplication.shared,
-    presentationHaptic: @escaping () -> Void = { UIImpactFeedbackGenerator(style: .soft).impactOccurred() }
+    presentationHaptic: @escaping () -> Void = { UIImpactFeedbackGenerator(style: .rigid).impactOccurred() }
   ) {
     self.application = application
     self.presentationHaptic = presentationHaptic
@@ -108,8 +108,8 @@ class SheetViewController: UIViewController {
     hostingController.didMove(toParent: self)
   }
 
-  override func viewDidAppear(_ animated: Bool) {
-    super.viewDidAppear(animated)
+  override func viewWillAppear(_ animated: Bool) {
+    super.viewWillAppear(animated)
     guard !didPlayPresentationHaptic else { return }
     didPlayPresentationHaptic = true
     presentationHaptic()

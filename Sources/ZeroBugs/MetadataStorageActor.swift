@@ -12,7 +12,6 @@ actor MetadataStorageActor {
   static let shared = MetadataStorageActor()
 
   private(set) var userId: Int? = nil
-  private(set) var userName: String? = nil
   private(set) var userEmail: String?
   private(set) var userCountry: String?
   private(set) var userAttributes: [String: String] = [:]
@@ -23,12 +22,8 @@ actor MetadataStorageActor {
     self.userId = userId
   }
 
-  func set(username: String) {
-    self.userName = username
-  }
-
   func set(userEmail: String?) {
-    self.userEmail = userEmail
+    self.userEmail = ReportEmail.normalized(userEmail)
   }
 
   func set(userCountry: String?) {
@@ -49,7 +44,6 @@ actor MetadataStorageActor {
 
   public func reset() {
     self.userId = nil
-    self.userName = nil
     self.userEmail = nil
     self.userAttributes = [:]
     self.submissionCallback = {}

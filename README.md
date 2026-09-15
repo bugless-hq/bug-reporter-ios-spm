@@ -112,10 +112,13 @@ Set known user data after sign-in so reports are easier to diagnose:
 
 ```swift
 ZeroBugsReporter.set(userId: 42)
-ZeroBugsReporter.set(username: "customer-handle")
+ZeroBugsReporter.setAttribute(key: "user_handle", value: "customer-handle")
 ZeroBugsReporter.set(userEmail: "customer@example.com")
 ZeroBugsReporter.setAttribute(key: "subscription", value: "pro")
 ```
+
+Email is optional and editable in the report form. `set(userEmail: nil)` clears
+the prefill. Handles are custom attributes, not dedicated report properties.
 
 Clear report context and captured logs when the user signs out:
 

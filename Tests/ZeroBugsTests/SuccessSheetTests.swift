@@ -5,6 +5,13 @@ import Testing
 
 @MainActor
 struct SuccessSheetTests {
+  @Test(arguments: zip(["en", "es", "ca", "uk"], ["Understood", "Entendido", "Entès", "Зрозуміло"]))
+  func acknowledgementIsLocalized(language: String, expected: String) throws {
+    let path = try #require(Bundle.module.path(forResource: language, ofType: "lproj"))
+    let bundle = try #require(Bundle(path: path))
+    #expect(bundle.localizedString(forKey: "submission.success.understood", value: nil, table: nil) == expected)
+  }
+
   @Test func successContentMeasuresCompact() async {
     var content = BugReportBottomSheet(prefillImage: nil, accentColor: .blue,
       initialStep: .success, onSubmit: { _, _ in })

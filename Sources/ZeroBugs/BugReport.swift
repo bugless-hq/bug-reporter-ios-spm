@@ -10,7 +10,6 @@ struct BugReport {
   let platform: String
   let appVersion: String
   let userId: Int?
-  let userHandle: String?
   let userCountry: String?
   let userAttributes: [String: String]
   let userEmail: String?
@@ -24,7 +23,6 @@ struct BugReport {
     screenshots: [Data]? = nil,
     attachments: [Attachment]? = nil,
     userId: Int? = nil,
-    userHandle: String? = nil,
     userEmail: String? = nil,
     userCountry: String? = nil,
     userAttributes: [String: String] = [:]
@@ -35,8 +33,7 @@ struct BugReport {
     self.screenshots = screenshots
     self.attachments = attachments
     self.userId = userId
-    self.userHandle = userHandle
-    self.userEmail = userEmail
+    self.userEmail = ReportEmail.normalized(userEmail)
     self.userCountry = userCountry
     self.userAttributes = userAttributes
     platform = "iOS"
@@ -116,14 +113,6 @@ struct BugReport {
         name: "user_id", value: String(userId), boundary: boundary)
       {
         data.append(userIdFormField)
-      }
-    }
-
-    if let userHandle = userHandle {
-      if let userHandleFormField = createFormField(
-        name: "user_handle", value: userHandle, boundary: boundary
-      ) {
-        data.append(userHandleFormField)
       }
     }
 

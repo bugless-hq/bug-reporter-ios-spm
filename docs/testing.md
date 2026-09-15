@@ -23,6 +23,8 @@ test count, and failures or warnings that affect consumers.
 Tests for a release must cover:
 
 - Multipart field names and report-type wire values
+- Optional/blank email submission, supplied-email validation, clearing the email
+  prefill on logout, and handles appearing only in custom attributes
 - SDK-token request header and SDK-managed hosted endpoint
 - Screenshot filename, MIME type, and binary multipart inclusion
 - Header, URL query, and body redaction, including the 0bugs SDK token
@@ -39,6 +41,10 @@ pure state reducers. Do not make real network calls in package unit tests.
 Device UI behavior remains a manual acceptance gate and belongs in the release
 handoff.
 
+In Oli, verify restored login and sign-in prefill the report email, editing or
+clearing it remains possible, and logout clears the next report's prefill. Send
+an email-free report only against an API with the optional-email migration.
+
 For report-sheet layout changes, open the content-sized type selector, select a
 report type, and verify the form fills the large sheet before and after showing
 the keyboard. Scroll to the last attachment, dismiss, and reopen. The selector
@@ -51,9 +57,13 @@ Success tests cover the non-dismissal result, failure behavior, localized copy,
 custom title/subtitle, and one opening haptic per controller. A simulator render
 check hosts the success state in a 390 × 844 window and verifies content height
 is compact. Before release, manually send a report with the keyboard visible,
-verify the animated large-to-compact transition, Close and swipe dismissal,
+verify the animated large-to-compact transition, Understood and swipe dismissal,
 long translations, accessibility text sizes, and repeated presentations. Check
 the soft opening haptic on a physical device; Simulator cannot reproduce it.
+
+The success action is full-width with a semibold title, using the host accent
+color and `glassProminent` on iOS 26 (`borderedProminent` on earlier systems).
+The form's separate close icon remains unchanged.
 
 ## Contract changes
 
