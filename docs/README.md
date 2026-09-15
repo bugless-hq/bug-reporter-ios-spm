@@ -10,6 +10,10 @@
   examples.
 - [Troubleshooting](troubleshooting.md): package resolution, connectivity,
   project-key errors, missing reports, screenshots, and logs.
+- [Network capture and privacy](network-capture.md): native metrics integration,
+  interceptor limits, streaming/cancellation, capture policy and byte counts.
+- [0.3.0 release notes](releases/0.3.0.md): success confirmation, diagnostics,
+  migration, verification, and rollback.
 
 ## Maintainer documentation
 
@@ -17,8 +21,6 @@
   expected for ingestion, privacy, screenshots, and failure handling.
 - [Releasing](releasing.md): private-repository semantic versioning, release
   order, verification, tag creation, and consumer handoff.
-- [Agent documentation review](agent-documentation-review.md): current
-  structure findings, completed improvements, and remaining proposals.
 
 ## Project-level authority
 
@@ -29,9 +31,6 @@
   behavior.
 - [`../../../docs/agents/release-coordination.md`](../../../docs/agents/release-coordination.md)
   owns cross-repository release order and authority.
-- [`../../../docs/roadmap/oli-pilot/ios-sdk.md`](../../../docs/roadmap/oli-pilot/ios-sdk.md)
-  owns the current pilot acceptance checklist.
-
 The shared ingestion behavior is defined by the 0bugs platform contract. The
 iOS SDK sends multipart reports to `POST /api/reports` using
 `X-ZeroBugs-Project-Key`; it never uses dashboard authentication as SDK

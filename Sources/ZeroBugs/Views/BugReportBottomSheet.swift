@@ -40,9 +40,11 @@ struct BugReportBottomSheet: View {
   @State private var submissionState: SubmissionState = .idle
   @State private var submissionError: BugReporterError?
   private let accentColor: Color
+  let locale: Locale?
   let successTitle: String
   let successSubtitle: String
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @Environment(\.layoutDirection) private var inheritedLayoutDirection
   @FocusState private var focusedField: Field?
 
   @State private var useFullScreen = false
@@ -70,6 +72,7 @@ struct BugReportBottomSheet: View {
     prefillEmail: String? = nil,
     prefillImage: UIImage?,
     accentColor: Color,
+    locale: Locale? = ZeroBugsReporter.locale,
     initialStep: ReportFlowStep = .typeSelection,
     onSubmit: @escaping (
       BugReportValues,
@@ -80,8 +83,9 @@ struct BugReportBottomSheet: View {
     self.prefillEmail = prefillEmail
     self.prefillImage = prefillImage
     self.accentColor = accentColor
-    self.successTitle = ZeroBugsReporter.successTitle ?? ZeroBugsStrings.value("submission.success.title")
-    self.successSubtitle = ZeroBugsReporter.successSubtitle ?? ZeroBugsStrings.value("submission.success.subtitle")
+    self.locale = locale
+    self.successTitle = ZeroBugsReporter.successTitle ?? ZeroBugsStrings.value("submission.success.title", locale: locale)
+    self.successSubtitle = ZeroBugsReporter.successSubtitle ?? ZeroBugsStrings.value("submission.success.subtitle", locale: locale)
     self.onSubmit = onSubmit
     _currentStep = State(initialValue: initialStep)
 
@@ -92,6 +96,8 @@ struct BugReportBottomSheet: View {
 
   var body: some View {
     contentView
+      .environment(\.locale, locale ?? .current)
+      .environment(\.layoutDirection, reportLayoutDirection)
       .tint(accentColor)
       .overlay(
         GeometryReader { geo in
@@ -131,16 +137,16 @@ struct BugReportBottomSheet: View {
         }
       }
       .alert(
-        ZeroBugsStrings.value("submission.error.title"),
+        localized("submission.error.title"),
         isPresented: Binding(
           get: { submissionError != nil },
           set: { if !$0 { submissionError = nil } }
         ),
         actions: {
-          Button(ZeroBugsStrings.value("common.ok"), role: .cancel) {}
+          Button(localized("common.ok"), role: .cancel) {}
         },
         message: {
-          Text(submissionError?.localizedDescription ?? "")
+          Text(submissionError?.description(in: locale) ?? "")
         }
       )
   }
@@ -189,14 +195,12 @@ struct BugReportBottomSheet: View {
       .multilineTextAlignment(.center)
       .padding(.horizontal, 20)
       .padding(.top, 24)
-      .padding(.bottom, 24)
+      .padding(.bottom, 16)
       .background(GeometryReader { geometry in
-        Color.clear.preference(key: SuccessHeightPreferenceKey.self, value: geometry.size.height)
+        Color.clear
+          .onAppear { reportSuccessHeight(geometry.size.height) }
+          .onChange(of: geometry.size.height) { reportSuccessHeight($0) }
       })
-    }
-    .onPreferenceChange(SuccessHeightPreferenceKey.self) { height in
-      guard height > 0 else { return }
-      heightUpdateCallback(height, false)
     }
     .onAppear {
       UIAccessibility.post(notification: .screenChanged, argument: successTitle)
@@ -212,9 +216,14 @@ struct BugReportBottomSheet: View {
     }
   }
 
+  private func reportSuccessHeight(_ height: CGFloat) {
+    guard height > 0, height.isFinite else { return }
+    heightUpdateCallback(height, false)
+  }
+
   private var successActionButton: some View {
     Button(action: { dismiss() }) {
-      Text(ZeroBugsStrings.value("submission.success.understood"))
+      Text(localized("submission.success.understood"))
         .font(.body.weight(.semibold))
         .foregroundStyle(Color.bgDefault)
     }
@@ -254,7 +263,7 @@ struct BugReportBottomSheet: View {
           Image(systemName: "xmark")
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(ZeroBugsStrings.value("common.close"))
+        .accessibilityLabel(localized("common.close"))
       }
       ToolbarItem(placement: .confirmationAction) {
         sendButton
@@ -264,7 +273,7 @@ struct BugReportBottomSheet: View {
 
   private var reportTypeSelector: some View {
     ReportTypeSelectionView(
-      selectedType: $selectedReportType
+      selectedType: $selectedReportType, locale: locale
     )
   }
 
@@ -315,7 +324,7 @@ struct BugReportBottomSheet: View {
         if submissionState == .submitting {
           ProgressView()
         } else {
-          Text(ZeroBugsStrings.value("common.send"))
+          Text(localized("common.send"))
         }
       }
     )
@@ -331,8 +340,8 @@ struct BugReportBottomSheet: View {
 
   private var emailField: some View {
     VStack(alignment: .leading, spacing: 2) {
-      fieldTitle(text: ZeroBugsStrings.value("form.email.title"))
-      TextField(ZeroBugsStrings.value("form.email.placeholder"), text: $email)
+      fieldTitle(text: localized("form.email.title"))
+      TextField(localized("form.email.placeholder"), text: $email)
         .font(.body)
         .tint(accentColor)
         .keyboardType(.emailAddress)
@@ -350,7 +359,7 @@ struct BugReportBottomSheet: View {
   private var descriptionField: some View {
     VStack(alignment: .leading, spacing: 2) {
       HStack {
-        fieldTitle(text: ZeroBugsStrings.value("form.description.title"))
+        fieldTitle(text: localized("form.description.title"))
       }
 
       ZStack(alignment: .topLeading) {
@@ -443,7 +452,7 @@ struct BugReportBottomSheet: View {
         ProgressView()
           .scaleEffect(1.2)
       }
-      Text(ZeroBugsStrings.value("submission.sending"))
+      Text(localized("submission.sending"))
         .font(.body)
         .foregroundColor(.secondary)
     }
@@ -459,27 +468,31 @@ struct BugReportBottomSheet: View {
 
   private var titleForReportType: String {
     switch selectedReportType {
-    case .bug, .none: return ZeroBugsStrings.value("report_type.bug")
-    case .question: return ZeroBugsStrings.value("report_type.question")
-    case .suggestion: return ZeroBugsStrings.value("report_type.suggestion")
+    case .bug, .none: return localized("report_type.bug")
+    case .question: return localized("report_type.question")
+    case .suggestion: return localized("report_type.suggestion")
     }
   }
 
   private var descriptionPlaceholder: String {
     switch selectedReportType {
     case .bug, .none:
-      return ZeroBugsStrings.value("form.description.bug_placeholder")
+      return localized("form.description.bug_placeholder")
     case .suggestion:
-      return ZeroBugsStrings.value("form.description.suggestion_placeholder")
+      return localized("form.description.suggestion_placeholder")
     case .question:
-      return ZeroBugsStrings.value("form.description.question_placeholder")
+      return localized("form.description.question_placeholder")
     }
   }
-}
 
-private struct SuccessHeightPreferenceKey: PreferenceKey {
-  static let defaultValue: CGFloat = 0
-  static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = nextValue() }
+  private func localized(_ key: String) -> String {
+    ZeroBugsStrings.value(key, locale: locale)
+  }
+
+  var reportLayoutDirection: LayoutDirection {
+    guard let locale else { return inheritedLayoutDirection }
+    return ["ar", "he"].contains(locale.languageCode ?? "") ? .rightToLeft : .leftToRight
+  }
 }
 
 // MARK: - Image Picker
