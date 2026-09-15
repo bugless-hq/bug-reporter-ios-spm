@@ -2,8 +2,10 @@ import Foundation
 
 enum ReportEmail {
   static func normalized(_ email: String?) -> String? {
-    guard let value = email?.trimmingCharacters(in: .whitespacesAndNewlines),
-          !value.isEmpty else { return nil }
+    guard
+      let value = email?.trimmingCharacters(in: .whitespacesAndNewlines),
+      !value.isEmpty
+    else { return nil }
     return value
   }
 

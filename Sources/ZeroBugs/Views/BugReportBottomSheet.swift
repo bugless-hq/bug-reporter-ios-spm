@@ -44,6 +44,7 @@ struct BugReportBottomSheet: View {
   let successTitle: String
   let successSubtitle: String
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @Environment(\.locale) private var inheritedLocale
   @Environment(\.layoutDirection) private var inheritedLayoutDirection
   @FocusState private var focusedField: Field?
 
@@ -96,7 +97,7 @@ struct BugReportBottomSheet: View {
 
   var body: some View {
     contentView
-      .environment(\.locale, locale ?? .current)
+      .environment(\.locale, locale ?? inheritedLocale)
       .environment(\.layoutDirection, reportLayoutDirection)
       .tint(accentColor)
       .overlay(

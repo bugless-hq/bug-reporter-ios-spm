@@ -47,9 +47,10 @@ Network transport behavior uses a controllable loopback-only HTTP server.
 Device UI behavior remains a manual acceptance gate and belongs in the release
 handoff.
 
-In Oli, verify restored login and sign-in prefill the report email, editing or
-clearing it remains possible, and logout clears the next report's prefill. Send
-an email-free report only against an API with the optional-email migration.
+In a host app, verify restored login and sign-in prefill the report email,
+editing or clearing it remains possible, and logout clears the next report's
+prefill. Send an email-free report only against an API with the optional-email
+migration.
 
 For report-sheet layout changes, open the content-sized type selector, select a
 report type, and verify the form fills the large sheet before and after showing

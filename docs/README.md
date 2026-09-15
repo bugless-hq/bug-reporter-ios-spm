@@ -14,6 +14,8 @@
   interceptor limits, streaming/cancellation, capture policy and byte counts.
 - [0.3.0 release notes](releases/0.3.0.md): success confirmation, diagnostics,
   migration, verification, and rollback.
+- [0.3.2 release notes](releases/0.3.2.md): report UI localization, locale
+  override, verification, and rollback.
 
 ## Maintainer documentation
 
