@@ -67,7 +67,7 @@
 ## A submission is rejected for size or file type
 
 - Keep screenshots below 5 MB each.
-- Use no more than three screenshots and three text or JSON attachments for the
+- Use no more than ten screenshots and ten text or JSON attachments for the
   hosted service.
 - Keep the complete request below 20 MB.
 - Prefer `.txt` and `.json` diagnostics and avoid archives or executable data.

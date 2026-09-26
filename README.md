@@ -154,9 +154,9 @@ ZeroBugsReporter.set(gatherAttachmentsBlock: {
 })
 ```
 
-The provider runs when the form opens. Keep it fast, return no more than three
-text or JSON files, and keep the complete request below the limits configured
-for your 0bugs tenant.
+The provider runs when the form opens. Keep it fast, return no more than ten
+text or JSON files, and keep each file at or below 10 MB and the complete
+request below 20 MB. The ten-file cap requires the updated backend
 
 ## Network capture
 
