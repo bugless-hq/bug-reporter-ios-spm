@@ -234,7 +234,7 @@ ZeroBugsReporter.set(gatherAttachmentsBlock: {
 })
 ```
 
-For the hosted service, return no more than three text or JSON attachments and
+For the hosted service, return no more than ten text or JSON attachments and
 keep the complete multipart request below 20 MB. Generate diagnostics in
 memory, omit secrets, and avoid files the user did not reasonably expect to
 share. The current client omits the attachment collection if its combined size
